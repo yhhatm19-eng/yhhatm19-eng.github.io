@@ -1,19 +1,5 @@
 [
   {
-    "id": "nomi",
-    "title": "نومي: مساعدك على النوم الصحي",
-    "title_en": "Nomi: your healthy sleep assistant",
-    "category": "مواقع ومتاجر",
-    "category_en": "Websites & stores",
-    "year": "2026",
-    "description": "موقع عربي لفكرة سعودية تساعد الناس يناموا ويصحوا في الوقت المناسب. فيه حاسبة تقترح أوقات النوم حسب دورات النوم، ومساعد يجاوب على أسئلة النوم، وصفحات للدراسات والنصائح. الهوية ليلية هادئة: أسود عميق، وكريمي فاتح، ولمسة نحاسية.",
-    "description_en": "An Arabic website for a Saudi idea that helps people sleep and wake at the right time. It includes a calculator that suggests bedtimes based on sleep cycles, an assistant that answers sleep questions, and pages for studies and tips. The identity is calm and nocturnal: deep black, soft cream and a copper accent.",
-    "cover": "assets/works/nomi/cover.jpg",
-    "images": [],
-    "link": "",
-    "featured": true
-  },
-  {
     "id": "hatem-identity",
     "title": "هوية ستوديو حاتم البصرية",
     "category": "هوية بصرية",
@@ -35,6 +21,20 @@
     "title_en": "Hatem Studio brand identity",
     "category_en": "Brand identity",
     "description_en": "The brand guidelines for Hatem, a design and marketing studio. The logo is a mark built from slanted geometric lines with the name HATEM in a classic typeface, bringing together simplicity and confidence. The guide covers three logo versions for different backgrounds, a palette of navy, black and white with a cumin-gold accent, two typefaces (Alexandria for headings and IBM Plex Sans Arabic for text), and applications on business cards, stationery and social media."
+  },
+  {
+    "id": "nomi",
+    "title": "نومي: مساعدك على النوم الصحي",
+    "title_en": "Nomi: your healthy sleep assistant",
+    "category": "مواقع ومتاجر",
+    "category_en": "Websites & stores",
+    "year": "2026",
+    "description": "موقع عربي لفكرة سعودية تساعد الناس يناموا ويصحوا في الوقت المناسب. فيه حاسبة تقترح أوقات النوم حسب دورات النوم، ومساعد يجاوب على أسئلة النوم، وصفحات للدراسات والنصائح. الهوية ليلية هادئة: أسود عميق، وكريمي فاتح، ولمسة نحاسية.",
+    "description_en": "An Arabic website for a Saudi idea that helps people sleep and wake at the right time. It includes a calculator that suggests bedtimes based on sleep cycles, an assistant that answers sleep questions, and pages for studies and tips. The identity is calm and nocturnal: deep black, soft cream and a copper accent.",
+    "cover": "assets/works/nomi/cover.jpg",
+    "images": [],
+    "link": "",
+    "featured": true
   },
   {
     "id": "dabab",
