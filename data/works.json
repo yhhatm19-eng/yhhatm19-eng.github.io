@@ -106,23 +106,6 @@
     "featured": false
   },
   {
-    "id": "tvtc-retirement",
-    "title": "بوستر حفل التقاعد: الكلية التقنية بأبها",
-    "title_en": "Retirement ceremony poster: Abha Technical College",
-    "category": "سوشال ميديا",
-    "category_en": "Social media",
-    "year": "2026",
-    "description": "بوستر عرض بمقاس 16:9 لحفل تقاعد منسوبي الكلية التقنية التطبيقية بأبها، مع شريحة افتتاحية بهوية المؤسسة العامة للتدريب التقني والمهني. صور المكرّمين في إطارات مثمّنة بأسمائهم، وتحتها مكان الحفل وتاريخه في بطاقة واحدة واضحة، على تدرّج ألوان المؤسسة من الأخضر الفيروزي للكحلي.",
-    "description_en": "A 16:9 presentation poster for the retirement ceremony of staff at the Applied Technical College in Abha, with an opening slide in the Technical and Vocational Training Corporation's identity. The honourees' photos sit in octagonal frames with their names, and the venue and date are grouped in one clear card below, on the corporation's teal-to-navy gradient.",
-    "cover": "assets/works/tvtc-retirement/cover.jpg",
-    "images": [
-      "assets/works/tvtc-retirement/poster.jpg",
-      "assets/works/tvtc-retirement/intro.jpg"
-    ],
-    "link": "",
-    "featured": false
-  },
-  {
     "id": "reel-voice",
     "title": "ريل تيك توك: هل صوتك حلو؟",
     "title_en": "TikTok reel: Is your voice good?",
