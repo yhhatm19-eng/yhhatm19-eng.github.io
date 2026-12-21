@@ -95,7 +95,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t[el.dataset.i18n] ?? el.textContent; });
   const b = $("#lang"); b.textContent = t.switchTo; b.lang = lang === "en" ? "ar" : "en"; b.setAttribute("aria-label", t.switchLabel);
   $("#brief-text").placeholder = t.bHint;
-  renderSite(); renderFilters(); renderGrid();
+  renderSite(); renderFilters(); renderGrid(); renderReel();
   if (lastBrief) showBrief(lastBrief);
 }
 
@@ -161,6 +161,39 @@ function renderGrid() {
     </li>`).join("");
   observe();
 }
+
+// showreel: a 16:9 frame that cycles through the works.
+// The progress line's CSS animation drives the timing, so hover pauses it and reduced motion stops autoplay.
+let reelI = 0;
+function renderReel() {
+  const list = works.filter(w => w.cover), n = String(list.length).padStart(2, "0");
+  $("#reel").hidden = !list.length; if (!list.length) return;
+  $("#reel-slides").innerHTML = list.map((w, i) => `
+    <button class="slide" type="button" data-id="${esc(w.id)}">
+      <div class="slide-txt">
+        <p class="slide-n" dir="ltr">${String(i + 1).padStart(2, "0")} / ${n}</p>
+        <h3>${esc(tr(w, "title"))}</h3>
+        <p class="slide-meta">${esc([tr(w, "category"), w.year].filter(Boolean).join(" · "))}</p>
+        <span class="link-arrow">${T().view} <span class="arrow" aria-hidden="true"></span></span>
+      </div>
+      <div class="slide-img"><img src="${esc(w.cover)}" alt="" loading="lazy"></div>
+    </button>`).join("");
+  $("#reel-dots").innerHTML = list.map((w, i) => `<button type="button" aria-label="${i + 1}"><i></i></button>`).join("");
+  reelGo(Math.min(reelI, list.length - 1));
+}
+function reelGo(i) {
+  const slides = [...$("#reel-slides").children], dots = [...$("#reel-dots").children];
+  reelI = (i + slides.length) % slides.length;
+  slides.forEach((s, k) => { s.classList.toggle("on", k === reelI); s.inert = k !== reelI; });
+  dots.forEach((d, k) => { d.classList.remove("on"); d.setAttribute("aria-current", k === reelI); });
+  void dots[reelI].offsetWidth; // restart the progress animation
+  dots[reelI].classList.add("on");
+}
+$("#reel-slides").addEventListener("click", e => { const s = e.target.closest(".slide"); if (s) openWork(s.dataset.id); });
+$("#reel-dots").addEventListener("click", e => { const b = e.target.closest("button"); if (b) reelGo([...b.parentNode.children].indexOf(b)); });
+$("#reel-dots").addEventListener("animationend", e => { if (e.animationName === "fill") reelGo(reelI + 1); });
+$("#reel").addEventListener("mouseenter", () => $("#reel").classList.add("paused"));
+$("#reel").addEventListener("mouseleave", () => $("#reel").classList.remove("paused"));
 
 function openWork(id) {
   const w = works.find(x => x.id === id); if (!w) return;
