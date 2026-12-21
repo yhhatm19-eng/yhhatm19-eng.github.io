@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم | حاتم</title>
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- connect screen -->
+<section id="connect" class="connect" hidden>
+  <div class="connect-box">
+    <span class="mark" aria-hidden="true"></span>
+    <h1>لوحة التحكم</h1>
+    <p class="hint">اربط اللوحة بمستودع الموقع على GitHub. البيانات تنحفظ في هذا المتصفح فقط.</p>
+    <form id="connect-form">
+      <label>اسم الحساب <input name="owner" required autocomplete="off" dir="ltr" value="yhhatm19-eng"></label>
+      <label>اسم المستودع <input name="repo" required autocomplete="off" dir="ltr" value="yhhatm19-eng.github.io"></label>
+      <label>الفرع <input name="branch" required value="main" dir="ltr"></label>
+      <label>مفتاح GitHub (Token)
+        <input name="token" type="password" required autocomplete="off" dir="ltr">
+        <small>مفتاح Fine-grained لهذا المستودع فقط، بصلاحية Contents: Read and write.</small>
+      </label>
+      <button class="btn btn-ink" type="submit">دخول</button>
+      <p class="error" id="connect-error" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- app -->
+<div id="app" hidden>
+  <header class="bar">
+    <div class="bar-brand"><span class="mark" aria-hidden="true"></span> لوحة التحكم</div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="works">الأعمال</button>
+      <button role="tab" aria-selected="false" data-tab="settings">بيانات الموقع</button>
+    </nav>
+    <div class="bar-end">
+      <a href="../" target="_blank" rel="noopener">عرض الموقع</a>
+      <button type="button" id="logout" class="link">خروج</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- works list -->
+    <section id="tab-works" class="panel">
+      <div class="panel-head">
+        <h2>الأعمال <span class="count" id="works-count"></span></h2>
+        <button class="btn btn-ink" type="button" id="add-work">إضافة عمل</button>
+      </div>
+      <ul class="work-list" id="work-list"></ul>
+      <p class="muted" id="no-works" hidden>ما أضفت أي عمل للحين.</p>
+    </section>
+
+    <!-- site settings -->
+    <section id="tab-settings" class="panel" hidden>
+      <div class="panel-head"><h2>بيانات الموقع</h2></div>
+      <form id="settings-form" class="form">
+        <label>العنوان الرئيسي <input name="tagline" required></label>
+        <label>نبذة تحت العنوان <textarea name="intro" rows="3"></textarea></label>
+        <label>قسم عنّي <textarea name="about" rows="3"></textarea></label>
+        <label>سنوات الخبرة <input name="years" type="number" min="0" max="60" inputmode="numeric"></label>
+        <label>رابط المساعد الذكي (Worker) <input name="assistant_url" type="url" dir="ltr" placeholder="https://hatem-assistant.xxx.workers.dev"></label>
+        <fieldset>
+          <legend>النسخة الإنجليزية <small>اللي تتركه فاضي يظهر بالعربي</small></legend>
+          <label>Headline <input name="tagline_en" dir="ltr"></label>
+          <label>Intro <textarea name="intro_en" rows="3" dir="ltr"></textarea></label>
+          <label>About <textarea name="about_en" rows="3" dir="ltr"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>الخدمات</legend>
+          <div id="services-edit"></div>
+          <button type="button" class="link" id="add-service">إضافة خدمة</button>
+        </fieldset>
+        <fieldset>
+          <legend>التواصل <small>اللي تتركه فاضي ما يظهر في الموقع</small></legend>
+          <div class="two">
+            <label>واتساب (مع رمز الدولة) <input name="whatsapp" dir="ltr" placeholder="9665XXXXXXXX"></label>
+            <label>البريد <input name="email" type="email" dir="ltr"></label>
+            <label>لينكدإن (رابط الحساب أو اسم المستخدم) <input name="linkedin" dir="ltr" placeholder="linkedin.com/in/username"></label>
+            <label>انستقرام <input name="instagram" dir="ltr" placeholder="username"></label>
+            <label>إكس <input name="x" dir="ltr" placeholder="username"></label>
+            <label>بيهانس <input name="behance" dir="ltr" placeholder="username"></label>
+          </div>
+        </fieldset>
+        <div class="form-actions"><button class="btn btn-ink" type="submit">حفظ البيانات</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- work editor -->
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="work-form" class="form" method="dialog">
+    <div class="editor-head">
+      <h2 id="editor-title">إضافة عمل</h2>
+      <button type="button" class="link" id="editor-cancel">إلغاء</button>
+    </div>
+    <label>اسم العمل <input name="title" required></label>
+    <div class="two">
+      <label>النوع <input name="category" list="cats" required placeholder="هوية بصرية"></label>
+      <label>السنة <input name="year" inputmode="numeric" dir="ltr"></label>
+      <label>العميل <input name="client"></label>
+      <label>رابط المشروع (اختياري) <input name="link" type="url" dir="ltr" placeholder="https://"></label>
+    </div>
+    <datalist id="cats"><option value="هوية بصرية"><option value="سوشال ميديا"><option value="مواقع ومتاجر"><option value="إعلانات"></datalist>
+    <label>الوصف <textarea name="description" rows="4"></textarea></label>
+    <fieldset>
+      <legend>بالإنجليزي <small>اختياري: اللي تتركه فاضي يظهر بالعربي</small></legend>
+      <label>Title <input name="title_en" dir="ltr"></label>
+      <div class="two">
+        <label>Category <input name="category_en" dir="ltr" list="cats-en" placeholder="Brand identity"></label>
+        <label>Client <input name="client_en" dir="ltr"></label>
+      </div>
+      <datalist id="cats-en"><option value="Brand identity"><option value="Social media"><option value="Websites &amp; stores"><option value="Advertising"></datalist>
+      <label>Description <textarea name="description_en" rows="3" dir="ltr"></textarea></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" name="featured"> عمل مميّز (يظهر كبير أول الأعمال)</label>
+
+    <div class="files">
+      <div>
+        <p class="lbl">صورة الغلاف</p>
+        <div class="thumbs" id="cover-thumb"></div>
+        <label class="file-btn">اختيار صورة<input type="file" name="cover" accept="image/*"></label>
+      </div>
+      <div>
+        <p class="lbl">صور إضافية</p>
+        <div class="thumbs" id="gallery-thumbs"></div>
+        <label class="file-btn">إضافة صور<input type="file" name="gallery" accept="image/*" multiple></label>
+      </div>
+    </div>
+    <p class="error" id="work-error" role="alert"></p>
+    <div class="form-actions"><button class="btn btn-ink" type="submit" id="work-save">حفظ العمل</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

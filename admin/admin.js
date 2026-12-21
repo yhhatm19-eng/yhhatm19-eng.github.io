@@ -1,0 +1,270 @@
+// Admin dashboard. Saves straight to the site's GitHub repository through the GitHub Contents API.
+// data/works.json and data/site.json hold the content; images go to assets/works/<work-id>/.
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CFG_KEY = "hatem-admin";
+const MAX_SIDE = 1800;     // longest image side after resizing
+const JPEG_Q = 0.85;
+
+let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+let works = [], worksSha = null, site = {}, siteSha = null;
+
+/* ---------- GitHub API ---------- */
+async function gh(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/${path}`, {
+    ...opts,
+    headers: { Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json", ...(opts.headers || {}) },
+  });
+  if (r.status === 404 && opts.allow404) return null;
+  if (!r.ok) {
+    const msg = { 401: "المفتاح غير صحيح أو منتهي.", 403: "المفتاح ما عنده صلاحية الكتابة على المستودع.", 404: "ما لقيت المستودع أو الملف. تأكد من الاسم والفرع.", 409: "الملف تغيّر من مكان ثاني. حدّث الصفحة وحاول مرة ثانية.", 422: "GitHub رفض الطلب. تأكد من الفرع والبيانات." }[r.status];
+    throw new Error(msg || `خطأ من GitHub (${r.status}).`);
+  }
+  return r.status === 204 ? null : r.json();
+}
+const utf8ToB64 = str => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToUtf8 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+async function readJson(path) {
+  const f = await gh(`contents/${path}?ref=${encodeURIComponent(cfg.branch)}`);
+  return { data: JSON.parse(b64ToUtf8(f.content)), sha: f.sha };
+}
+async function putFile(path, b64, message, sha) {
+  const body = { message, content: b64, branch: cfg.branch };
+  if (sha) body.sha = sha;
+  const r = await gh(`contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
+  return r.content.sha;
+}
+async function deleteDir(dir) {
+  const items = await gh(`contents/${dir}?ref=${encodeURIComponent(cfg.branch)}`, { allow404: true });
+  if (!Array.isArray(items)) return;
+  for (const it of items) if (it.type === "file") {
+    await gh(`contents/${it.path}`, { method: "DELETE", body: JSON.stringify({ message: `حذف ${it.path}`, sha: it.sha, branch: cfg.branch }) });
+  }
+}
+
+/* ---------- images ---------- */
+function resizeToJpegB64(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", JPEG_Q).split(",")[1]);
+    };
+    img.onerror = () => reject(new Error(`ما قدرت أقرأ الصورة ${file.name}.`));
+    img.src = URL.createObjectURL(file);
+  });
+}
+const siteSrc = p => /^(https?:|blob:|data:)/.test(p) ? p : `../${p}`;
+
+/* ---------- ui helpers ---------- */
+function toast(msg, err = false) {
+  const t = $("#toast"); t.textContent = msg; t.className = `toast show${err ? " err" : ""}`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", err ? 6000 : 3500);
+}
+const slug = () => `w-${Date.now().toString(36)}`;
+
+/* ---------- connect ---------- */
+function showConnect(err = "") {
+  $("#app").hidden = true; $("#connect").hidden = false;
+  const f = $("#connect-form");
+  if (cfg) for (const k of ["owner", "repo", "branch"]) f[k].value = cfg[k] || f[k].value;
+  $("#connect-error").textContent = err;
+}
+$("#connect-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("button");
+  cfg = { owner: f.owner.value.trim(), repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value.trim() };
+  btn.disabled = true;
+  try { await start(); localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); f.token.value = ""; }
+  catch (err) { showConnect(err.message); }
+  finally { btn.disabled = false; }
+});
+$("#logout").addEventListener("click", () => { localStorage.removeItem(CFG_KEY); cfg = null; showConnect(); });
+
+async function start() {
+  const [w, s] = await Promise.all([readJson("data/works.json"), readJson("data/site.json")]);
+  works = w.data; worksSha = w.sha; site = s.data; siteSha = s.sha;
+  $("#connect").hidden = true; $("#app").hidden = false;
+  renderWorks(); fillSettings();
+}
+
+/* ---------- tabs ---------- */
+$(".tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("#tab-works").hidden = b.dataset.tab !== "works";
+  $("#tab-settings").hidden = b.dataset.tab !== "settings";
+});
+
+/* ---------- works list ---------- */
+function renderWorks() {
+  $("#works-count").textContent = `(${works.length})`;
+  $("#no-works").hidden = works.length > 0;
+  $("#work-list").innerHTML = works.map((w, i) => `
+    <li data-i="${i}">
+      <img src="${esc(siteSrc(w.cover))}" alt="">
+      <div><div class="t">${esc(w.title)}${w.featured ? '<span class="tag">مميّز</span>' : ""}${w.sample ? '<span class="tag">تجريبي</span>' : ""}</div>
+        <div class="m">${esc([w.category, w.year].filter(Boolean).join("، "))}</div></div>
+      <div class="row-actions">
+        <button class="move" data-act="up" aria-label="تحريك لفوق" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button class="move" data-act="down" aria-label="تحريك لتحت" ${i === works.length - 1 ? "disabled" : ""}>↓</button>
+        <button class="link" data-act="edit">تعديل</button>
+        <button class="link danger" data-act="del">حذف</button>
+      </div>
+    </li>`).join("");
+}
+
+async function saveWorks(message) {
+  worksSha = await putFile("data/works.json", utf8ToB64(JSON.stringify(works, null, 2) + "\n"), message, worksSha);
+}
+
+$("#work-list").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const i = +b.closest("li").dataset.i, w = works[i], act = b.dataset.act;
+  if (act === "edit") return openEditor(i);
+  const before = works.slice();
+  try {
+    if (act === "del") {
+      if (!confirm(`حذف "${w.title}" من الموقع؟ ما تقدر ترجعه بعد الحذف.`)) return;
+      works.splice(i, 1); renderWorks();
+      await saveWorks(`حذف عمل: ${w.title}`);
+      if (!w.sample) await deleteDir(`assets/works/${w.id}`);
+      toast("انحذف العمل. الموقع يتحدث خلال دقيقة تقريباً.");
+    } else {
+      const j = act === "up" ? i - 1 : i + 1;
+      [works[i], works[j]] = [works[j], works[i]]; renderWorks();
+      await saveWorks("ترتيب الأعمال");
+      toast("انحفظ الترتيب.");
+    }
+  } catch (err) { works = before; renderWorks(); toast(err.message, true); }
+});
+
+/* ---------- work editor ---------- */
+let editIndex = -1, coverNew = null, coverCur = "", galleryCur = [], galleryNew = [];
+
+function openEditor(i = -1) {
+  editIndex = i;
+  const w = i >= 0 ? works[i] : {};
+  const f = $("#work-form"); f.reset();
+  for (const k of ["title", "category", "year", "client", "link", "description", "title_en", "category_en", "client_en", "description_en"]) f[k].value = w[k] || "";
+  f.featured.checked = !!w.featured;
+  if (i < 0) f.year.value = new Date().getFullYear();
+  coverCur = w.cover || ""; coverNew = null;
+  galleryCur = (w.images || []).slice(); galleryNew = [];
+  $("#editor-title").textContent = i >= 0 ? "تعديل عمل" : "إضافة عمل";
+  $("#work-error").textContent = "";
+  renderThumbs();
+  $("#editor").showModal();
+}
+function renderThumbs() {
+  const cover = coverNew ? URL.createObjectURL(coverNew) : coverCur && siteSrc(coverCur);
+  $("#cover-thumb").innerHTML = cover ? `<div class="thumb"><img src="${esc(cover)}" alt="الغلاف"></div>` : "";
+  $("#gallery-thumbs").innerHTML =
+    galleryCur.map((p, k) => `<div class="thumb"><img src="${esc(siteSrc(p))}" alt=""><button type="button" data-cur="${k}" aria-label="إزالة الصورة">إزالة</button></div>`).join("") +
+    galleryNew.map((f, k) => `<div class="thumb"><img src="${esc(URL.createObjectURL(f))}" alt=""><button type="button" data-new="${k}" aria-label="إزالة الصورة">إزالة</button></div>`).join("");
+}
+$("#gallery-thumbs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.cur) galleryCur.splice(+b.dataset.cur, 1); else galleryNew.splice(+b.dataset.new, 1);
+  renderThumbs();
+});
+$("#work-form").cover.addEventListener("change", e => { coverNew = e.target.files[0] || null; renderThumbs(); });
+$("#work-form").gallery.addEventListener("change", e => { galleryNew.push(...e.target.files); e.target.value = ""; renderThumbs(); });
+$("#editor-cancel").addEventListener("click", () => $("#editor").close());
+$("#add-work").addEventListener("click", () => openEditor(-1));
+
+$("#work-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = $("#work-save");
+  if (!coverNew && !coverCur) { $("#work-error").textContent = "اختر صورة غلاف للعمل."; return; }
+  const old = editIndex >= 0 ? works[editIndex] : null;
+  const id = old && !old.sample ? old.id : slug();
+  const w = {
+    id, title: f.title.value.trim(), category: f.category.value.trim(), year: f.year.value.trim(),
+    client: f.client.value.trim(), description: f.description.value.trim(), link: f.link.value.trim(),
+    featured: f.featured.checked, cover: coverCur, images: galleryCur.slice(),
+  };
+  // English fields are optional: only stored when filled
+  for (const k of ["title_en", "category_en", "client_en", "description_en"]) { const v = f[k].value.trim(); if (v) w[k] = v; }
+  btn.disabled = true; $("#work-error").textContent = "";
+  try {
+    const stamp = Date.now().toString(36);
+    if (coverNew) {
+      btn.textContent = "يرفع الغلاف…";
+      const path = `assets/works/${id}/cover-${stamp}.jpg`;
+      await putFile(path, await resizeToJpegB64(coverNew), `صورة غلاف: ${w.title}`);
+      w.cover = path;
+    }
+    for (let k = 0; k < galleryNew.length; k++) {
+      btn.textContent = `يرفع الصور ${k + 1} من ${galleryNew.length}…`;
+      const path = `assets/works/${id}/img-${stamp}-${k + 1}.jpg`;
+      await putFile(path, await resizeToJpegB64(galleryNew[k]), `صورة: ${w.title}`);
+      w.images.push(path);
+    }
+    btn.textContent = "يحفظ…";
+    if (w.featured) works.forEach(x => x.featured = false); // one featured work at a time
+    if (old) works[editIndex] = w; else works.unshift(w);
+    await saveWorks(`${old ? "تعديل" : "إضافة"} عمل: ${w.title}`);
+    $("#editor").close(); renderWorks();
+    toast("انحفظ العمل. الموقع يتحدث خلال دقيقة تقريباً.");
+  } catch (err) {
+    $("#work-error").textContent = err.message;
+    try { const r = await readJson("data/works.json"); works = r.data; worksSha = r.sha; renderWorks(); } catch {}
+  } finally { btn.disabled = false; btn.textContent = "حفظ العمل"; }
+});
+
+/* ---------- site settings ---------- */
+function serviceRow(s = { title: "", text: "" }) {
+  const d = document.createElement("div"); d.className = "svc";
+  d.innerHTML = `<input aria-label="اسم الخدمة" placeholder="اسم الخدمة" value="${esc(s.title)}">
+    <textarea aria-label="وصف الخدمة" rows="2" placeholder="وصف قصير">${esc(s.text)}</textarea>
+    <button type="button" class="link danger">حذف</button>
+    <input dir="ltr" aria-label="Service name" placeholder="Service name (English)" value="${esc(s.title_en || "")}">
+    <textarea dir="ltr" aria-label="Service description" rows="2" placeholder="Short description (English)">${esc(s.text_en || "")}</textarea>`;
+  d.querySelector("button").onclick = () => d.remove();
+  return d;
+}
+function fillSettings() {
+  const f = $("#settings-form");
+  for (const k of ["tagline", "intro", "about", "tagline_en", "intro_en", "about_en"]) f[k].value = site[k] || "";
+  f.years.value = site.years || "";
+  f.assistant_url.value = site.assistant_url || "";
+  for (const k of ["whatsapp", "email", "linkedin", "instagram", "x", "behance"]) f[k].value = (site.contact || {})[k] || "";
+  const box = $("#services-edit"); box.innerHTML = "";
+  (site.services || []).forEach(s => box.appendChild(serviceRow(s)));
+}
+$("#add-service").addEventListener("click", () => $("#services-edit").appendChild(serviceRow()));
+$("#settings-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('[type="submit"]');
+  const next = {
+    ...site,
+    tagline: f.tagline.value.trim(), intro: f.intro.value.trim(), about: f.about.value.trim(),
+    tagline_en: f.tagline_en.value.trim(), intro_en: f.intro_en.value.trim(), about_en: f.about_en.value.trim(),
+    years: +f.years.value || 0,
+    assistant_url: f.assistant_url.value.trim(),
+    services: [...document.querySelectorAll("#services-edit .svc")]
+      .map(d => {
+        const [t, te] = d.querySelectorAll("input"), [x, xe] = d.querySelectorAll("textarea");
+        return { title: t.value.trim(), text: x.value.trim(), title_en: te.value.trim(), text_en: xe.value.trim() };
+      })
+      .filter(s => s.title),
+    contact: Object.fromEntries(["whatsapp", "email", "linkedin", "instagram", "x", "behance"].map(k => [k, f[k].value.trim()])),
+  };
+  btn.disabled = true;
+  try {
+    siteSha = await putFile("data/site.json", utf8ToB64(JSON.stringify(next, null, 2) + "\n"), "تحديث بيانات الموقع", siteSha);
+    site = next; toast("انحفظت البيانات. الموقع يتحدث خلال دقيقة تقريباً.");
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- boot ---------- */
+if (cfg && cfg.token) start().catch(err => showConnect(err.message)); else showConnect();
