@@ -30,7 +30,7 @@ small { display: block; font-size: 13px; }
 .connect-box h1 { font-size: 32px; margin-top: 14px; }
 
 /* form */
-.form, #connect-form { display: grid; gap: 18px; }
+.form, #connect-form, #login-form { display: grid; gap: 18px; }
 label { display: grid; gap: 6px; font-size: 14px; color: var(--ink-soft); }
 input, textarea, select { font: 400 16px var(--body); color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 0; padding: 10px 12px; width: 100%; }
 input:focus, textarea:focus, select:focus { border-color: var(--ink); outline: none; }

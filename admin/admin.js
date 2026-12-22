@@ -98,28 +98,78 @@ function toast(msg, err = false) {
 }
 const slug = () => `w-${Date.now().toString(36)}`;
 
-/* ---------- connect ---------- */
-function showConnect(err = "") {
-  $("#app").hidden = true; $("#connect").hidden = false;
-  const f = $("#connect-form");
-  if (cfg) for (const k of ["owner", "repo", "branch"]) f[k].value = cfg[k] || f[k].value;
-  $("#connect-error").textContent = err;
+/* ---------- login ----------
+   The GitHub token is never stored in plain text. On first use of a device it is
+   encrypted (AES-GCM) with a key derived from username + password (PBKDF2), and only
+   the encrypted blob is kept in localStorage. Logging in = decrypting it. No password
+   or hash lives in the code or the repository. */
+const VAULT_KEY = "hatem-admin-vault";
+const SESSION_KEY = "hatem-admin-session";
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(user, pass, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(`${user}\u0000${pass}`), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
-$("#connect-form").addEventListener("submit", async e => {
+async function lockVault(data, user, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await deriveKey(user, pass, salt), new TextEncoder().encode(JSON.stringify(data)));
+  localStorage.setItem(VAULT_KEY, JSON.stringify({ salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+}
+async function openVault(user, pass) {
+  const v = JSON.parse(localStorage.getItem(VAULT_KEY));
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(v.iv) }, await deriveKey(user, pass, unb64(v.salt)), unb64(v.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const hasVault = () => !!localStorage.getItem(VAULT_KEY);
+
+function showScreen(id, err = "") {
+  for (const s of ["login", "connect", "app"]) $(`#${s}`).hidden = s !== id;
+  if (id === "login") { $("#login-error").textContent = err; $("#login-form").user.focus(); }
+  if (id === "connect") {
+    const f = $("#connect-form");
+    if (cfg) for (const k of ["owner", "repo", "branch", "token"]) f[k].value = cfg[k] || f[k].value;
+    $("#connect-error").textContent = err;
+  }
+}
+const showConnect = (err = "") => showScreen("connect", err);
+
+$("#login-form").addEventListener("submit", async e => {
   e.preventDefault();
-  const f = e.target, btn = f.querySelector("button");
-  cfg = { owner: f.owner.value.trim(), repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value.trim() };
+  const f = e.target, btn = f.querySelector('[type="submit"]');
   btn.disabled = true;
-  try { await start(); localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); f.token.value = ""; }
-  catch (err) { showConnect(err.message); }
+  try { cfg = await openVault(f.user.value.trim(), f.pass.value); }
+  catch { btn.disabled = false; f.pass.value = ""; return showScreen("login", "اسم المستخدم أو كلمة المرور غلط."); }
+  try { await start(); sessionStorage.setItem(SESSION_KEY, JSON.stringify(cfg)); f.pass.value = ""; }
+  catch (err) { showScreen("login", err.message); }
   finally { btn.disabled = false; }
 });
-$("#logout").addEventListener("click", () => { localStorage.removeItem(CFG_KEY); cfg = null; showConnect(); });
+$("#go-connect").addEventListener("click", () => showConnect());
+
+$("#connect-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('[type="submit"]');
+  if (f.pass.value !== f.pass2.value) return showConnect("كلمتا المرور غير متطابقتين.");
+  cfg = { owner: f.owner.value.trim(), repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value.trim() };
+  btn.disabled = true;
+  try {
+    await start();
+    await lockVault(cfg, f.user.value.trim(), f.pass.value);
+    localStorage.removeItem(CFG_KEY);            // drop the old plain-text copy, if any
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(cfg));
+    for (const k of ["token", "pass", "pass2"]) f[k].value = "";
+  } catch (err) { showConnect(err.message); }
+  finally { btn.disabled = false; }
+});
+$("#logout").addEventListener("click", () => {
+  sessionStorage.removeItem(SESSION_KEY); cfg = null;
+  hasVault() ? showScreen("login") : showConnect();
+});
 
 async function start() {
   const [w, s] = await Promise.all([readJson("data/works.json"), readJson("data/site.json")]);
   works = w.data; worksSha = w.sha; site = s.data; siteSha = s.sha;
-  $("#connect").hidden = true; $("#app").hidden = false;
+  showScreen("app");
   renderWorks(); fillSettings();
 }
 
@@ -346,4 +396,8 @@ $("#settings-form").addEventListener("submit", async e => {
 });
 
 /* ---------- boot ---------- */
-if (cfg && cfg.token) start().catch(err => showConnect(err.message)); else showConnect();
+// cfg here is only an old plain-text config (pre-login versions); it pre-fills the connect form once.
+const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+if (session) { cfg = session; start().catch(() => { sessionStorage.removeItem(SESSION_KEY); showScreen("login"); }); }
+else if (hasVault()) showScreen("login");
+else showConnect(cfg ? "حدّثنا اللوحة: اختر اسم مستخدم وكلمة مرور عشان نشفّر المفتاح." : "");
