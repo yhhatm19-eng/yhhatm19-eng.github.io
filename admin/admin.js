@@ -61,6 +61,34 @@ function resizeToJpegB64(file, max = MAX_SIDE) {
     img.src = URL.createObjectURL(file);
   });
 }
+/* ---------- video ---------- */
+const MAX_VIDEO_MB = 30; // GitHub gets unreliable with bigger uploads, and visitors wait too long
+const mb = f => (f.size / 1048576).toFixed(1);
+const fileToB64 = file => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = () => reject(new Error("ما قدرت أقرأ ملف الفيديو.")); r.readAsDataURL(file);
+});
+// checks that visitors will be able to play the file, and returns one frame of it to use as a cover
+async function checkVideo(file) {
+  if (file.size > MAX_VIDEO_MB * 1048576) throw new Error(`حجم الفيديو ${mb(file)} ميجا، والحد ${MAX_VIDEO_MB}. صدّره بجودة أقل (1080p) وحاول مرة ثانية.`);
+  const names = new TextDecoder("latin1").decode(await file.arrayBuffer());
+  if (/hvc1|hev1/.test(names)) throw new Error("الفيديو بصيغة HEVC، وما يشتغل عند كل الزوار. صدّره MP4 بصيغة H.264.");
+  const v = document.createElement("video"), url = URL.createObjectURL(file);
+  v.muted = true; v.playsInline = true; v.preload = "auto";
+  try {
+    return await new Promise((resolve, reject) => {
+      const fail = () => reject(new Error("المتصفح ما قدر يشغّل هذا الفيديو. صدّره MP4 بصيغة H.264."));
+      setTimeout(fail, 20000); v.onerror = fail;
+      v.onloadeddata = () => { if (!v.videoWidth) return fail(); v.currentTime = Math.min(2, v.duration / 3 || 0); };
+      v.onseeked = () => {
+        const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0); c.toBlob(b => b ? resolve(b) : fail(), "image/jpeg", .92);
+      };
+      v.src = url;
+    });
+  } finally { v.removeAttribute("src"); v.load(); URL.revokeObjectURL(url); }
+}
+
 const siteSrc = p => /^(https?:|blob:|data:)/.test(p) ? p : `../${p}`;
 
 /* ---------- ui helpers ---------- */
@@ -149,6 +177,7 @@ $("#work-list").addEventListener("click", async e => {
 
 /* ---------- work editor ---------- */
 let editIndex = -1, coverNew = null, coverCur = "", galleryCur = [], galleryNew = [];
+let videoNew = null, videoCur = "", videoFrame = null; // videoFrame: cover taken from the video when none was chosen
 
 function openEditor(i = -1) {
   editIndex = i;
@@ -158,6 +187,7 @@ function openEditor(i = -1) {
   f.featured.checked = !!w.featured;
   if (i < 0) f.year.value = new Date().getFullYear();
   coverCur = w.cover || ""; coverNew = null;
+  videoCur = w.video || ""; videoNew = null; videoFrame = null;
   galleryCur = (w.images || []).slice(); galleryNew = [];
   $("#editor-title").textContent = i >= 0 ? "تعديل عمل" : "إضافة عمل";
   $("#work-error").textContent = "";
@@ -165,7 +195,10 @@ function openEditor(i = -1) {
   $("#editor").showModal();
 }
 function renderThumbs() {
-  const cover = coverNew ? URL.createObjectURL(coverNew) : coverCur && siteSrc(coverCur);
+  const shown = coverNew || (!coverCur && videoFrame);
+  const cover = shown ? URL.createObjectURL(shown) : coverCur && siteSrc(coverCur);
+  const vid = videoNew ? URL.createObjectURL(videoNew) : videoCur && siteSrc(videoCur);
+  $("#video-thumb").innerHTML = vid ? `<div class="thumb vid"><video src="${esc(vid)}" poster="${esc(videoFrame ? URL.createObjectURL(videoFrame) : cover || "")}" controls muted playsinline preload="metadata"></video><button type="button" aria-label="إزالة الفيديو">إزالة</button></div>` : "";
   $("#cover-thumb").innerHTML = cover ? `<div class="thumb"><img src="${esc(cover)}" alt="الغلاف"></div>` : "";
   $("#gallery-thumbs").innerHTML =
     galleryCur.map((p, k) => `<div class="thumb"><img src="${esc(siteSrc(p))}" alt=""><button type="button" data-cur="${k}" aria-label="إزالة الصورة">إزالة</button></div>`).join("") +
@@ -178,13 +211,23 @@ $("#gallery-thumbs").addEventListener("click", e => {
 });
 $("#work-form").cover.addEventListener("change", e => { coverNew = e.target.files[0] || null; renderThumbs(); });
 $("#work-form").gallery.addEventListener("change", e => { galleryNew.push(...e.target.files); e.target.value = ""; renderThumbs(); });
+$("#video-thumb").addEventListener("click", e => { if (e.target.closest("button")) { videoNew = videoFrame = null; videoCur = ""; renderThumbs(); } });
+$("#work-form").video.addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  const err = $("#work-error"), btn = $("#work-save"); err.textContent = ""; btn.disabled = true; btn.textContent = "يفحص الفيديو…";
+  try { videoFrame = await checkVideo(file); videoNew = file; renderThumbs(); }
+  catch (x) { err.textContent = x.message; }
+  finally { btn.disabled = false; btn.textContent = "حفظ العمل"; }
+});
+$("#editor").addEventListener("close", () => { $("#video-thumb").innerHTML = ""; }); // stops the preview
 $("#editor-cancel").addEventListener("click", () => $("#editor").close());
 $("#add-work").addEventListener("click", () => openEditor(-1));
 
 $("#work-form").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, btn = $("#work-save");
-  if (!coverNew && !coverCur) { $("#work-error").textContent = "اختر صورة غلاف للعمل."; return; }
+  const coverFile = coverNew || (!coverCur && videoFrame);
+  if (!coverFile && !coverCur) { $("#work-error").textContent = "اختر صورة غلاف للعمل."; return; }
   const old = editIndex >= 0 ? works[editIndex] : null;
   const id = old && !old.sample ? old.id : slug();
   const w = {
@@ -192,15 +235,22 @@ $("#work-form").addEventListener("submit", async e => {
     client: f.client.value.trim(), description: f.description.value.trim(), link: f.link.value.trim(),
     featured: f.featured.checked, cover: coverCur, images: galleryCur.slice(),
   };
+  if (videoCur && !videoNew) w.video = videoCur;
   // English fields are optional: only stored when filled
   for (const k of ["title_en", "category_en", "client_en", "description_en"]) { const v = f[k].value.trim(); if (v) w[k] = v; }
   btn.disabled = true; $("#work-error").textContent = "";
   try {
     const stamp = Date.now().toString(36);
-    if (coverNew) {
+    if (videoNew) {
+      btn.textContent = `يرفع الفيديو (${mb(videoNew)} ميجا)، لا تقفل الصفحة…`;
+      const path = `assets/works/${id}/video-${stamp}.${videoNew.type === "video/webm" ? "webm" : "mp4"}`;
+      await putFile(path, await fileToB64(videoNew), `فيديو: ${w.title}`);
+      w.video = path;
+    }
+    if (coverFile) {
       btn.textContent = "يرفع الغلاف…";
       const path = `assets/works/${id}/cover-${stamp}.jpg`;
-      await putFile(path, await resizeToJpegB64(coverNew), `صورة غلاف: ${w.title}`);
+      await putFile(path, await resizeToJpegB64(coverFile), `صورة غلاف: ${w.title}`);
       w.cover = path;
     }
     for (let k = 0; k < galleryNew.length; k++) {

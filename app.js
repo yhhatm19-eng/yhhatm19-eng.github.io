@@ -135,7 +135,7 @@ const countIO = "IntersectionObserver" in window && !calm && new IntersectionObs
 // everything else flows in rows whose heights match, so covers keep their real shape and no gaps appear.
 const card = (w, srcs = [w.cover]) => `
   <button class="card" type="button" data-id="${esc(w.id)}">
-    <span class="covers">${srcs.map(s => `<span class="cover"><img src="${esc(s)}" alt="" fetchpriority="low"></span>`).join("")}</span>
+    <span class="covers">${srcs.map(s => `<span class="cover"><img src="${esc(s)}" alt="" fetchpriority="low"></span>`).join("")}${w.video ? `<span class="is-video">${T().bVideo}</span>` : ""}</span>
     <span class="cap"><strong>${esc(tr(w, "title"))}</strong><span class="meta">${esc([tr(w, "category"), w.year].filter(Boolean).join(T().sep))}</span></span>
   </button>`;
 
@@ -156,7 +156,10 @@ function renderWorks() {
   }).join("");
   const others = works.filter(w => !taken.has(w.id));
   let rows = "";
-  for (let i = 0; i < others.length; i += 2) rows += `<div class="flow">${others.slice(i, i + 2).map(w => card(w)).join("")}</div>`;
+  for (let i = 0; i < others.length;) { // pairs; an odd last one joins the row before it, so it never stands alone and huge
+    const n = others.length - i === 3 ? 3 : 2;
+    rows += `<div class="flow">${others.slice(i, i += n).map(w => card(w)).join("")}</div>`;
+  }
   $("#works-empty").hidden = works.length > 0;
   $("#works-body").innerHTML = `${bands}<div class="flows">${rows}</div>`;
   // in a row, each picture's width follows its own width/height ratio, so all heights match
@@ -276,10 +279,13 @@ function openWork(id) {
   $("#dlg-desc").textContent = tr(w, "description");
   $("#dlg-meta").innerHTML = [[t.client, tr(w, "client")], [t.year, w.year]]
     .filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
-  $("#dlg-media").innerHTML = [w.cover, ...(w.images || [])].filter(Boolean)
+  // with a video, the cover is only its still picture; the click that opened the dialog lets it start with sound
+  $("#dlg-media").innerHTML = (w.video ? `<video src="${esc(w.video)}" poster="${esc(w.cover)}" controls playsinline preload="metadata" aria-label="${esc(tr(w, "title"))}"></video>` : "") +
+    [w.video ? "" : w.cover, ...(w.images || [])].filter(Boolean)
     .map(src => `<img src="${esc(src)}" alt="${esc(tr(w, "title"))}" loading="lazy">`).join("");
   const link = $("#dlg-link"); link.hidden = !w.link; if (w.link) link.href = w.link;
   $("#work-dialog").showModal();
+  if (!calm) $("#dlg-media video")?.play().catch(() => {});
 }
 
 // covers are uncovered along the angle of the logo's stripes as they enter the screen
@@ -301,6 +307,7 @@ $("#lang").addEventListener("click", () => {
   applyLang();
 });
 $("#works-body").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openWork(c.dataset.id); });
+$("#work-dialog").addEventListener("close", () => { $("#dlg-media").innerHTML = ""; }); // stops the video and its sound
 $(".dlg-close").addEventListener("click", () => $("#work-dialog").close());
 $("#work-dialog").addEventListener("click", e => { if (e.target.id === "work-dialog") e.target.close(); });
 // ---- design assistant: the client describes a design, the AI (via our Worker) shapes it into a brief ----
