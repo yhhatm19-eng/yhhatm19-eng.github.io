@@ -1,5 +1,22 @@
 [
   {
+    "id": "w-mxz4ddxi",
+    "title": "عطر زخارف",
+    "category": "هوية بصرية",
+    "year": "2026",
+    "client": "",
+    "description": "تصميم تجريبي لعطر ( زخارف ) مستلهم من التراث العسيري",
+    "link": "",
+    "featured": false,
+    "cover": "assets/works/w-mxz4ddxi/cover-mxz4ddxi.jpg",
+    "images": [
+      "assets/works/w-mxz4ddxi/img-mxz4ddxi-1.jpg",
+      "assets/works/w-mxz4ddxi/img-mxz4ddxi-2.jpg",
+      "assets/works/w-mxz4ddxi/img-mxz4ddxi-3.jpg"
+    ],
+    "video": "assets/works/w-mxz4ddxi/video-mxz4ddxi.mp4"
+  },
+  {
     "id": "hatem-identity",
     "title": "هوية ستوديو حاتم البصرية",
     "category": "هوية بصرية",
