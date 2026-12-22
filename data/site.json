@@ -1,7 +1,7 @@
 {
   "name": "حاتم",
-  "tagline": "مصمم جرافيك ومسوق الكتروني ومبرمج مواقع للمتاجر الناشئة",
-  "tagline_en": "I design brands and websites for online stores, and run their social media.",
+  "tagline": "مصمم جرافيك ومسوق إلكتروني ومبرمج مواقع للمتاجر الناشئة",
+  "tagline_en": "Graphic designer, digital marketer and web developer for new online stores",
   "intro": "أشتغل مع أصحاب المتاجر والمشاريع. أبدأ من فهم مشروعك وجمهورك، وبعدها نبني له شكل وصوت يميّزه.",
   "intro_en": "I work with store owners and small businesses across Saudi Arabia and the Gulf. I start by understanding your business and your audience, then build a look and a voice that set you apart.",
   "services": [
@@ -35,5 +35,19 @@
     "behance": ""
   },
   "years": 5,
-  "assistant_url": ""
+  "assistant_url": "",
+  "hero": {
+    "image": "assets/hero.jpg",
+    "work": "beach-bar"
+  },
+  "series": [
+    {
+      "key": "dabab",
+      "title": "ضباب",
+      "title_en": "Dabab",
+      "text": "علامة قهوة ومخبز في أبها. نفس الهوية على زي الفريق، والبوسترات، والموقع.",
+      "text_en": "A coffee and bakery brand in Abha. One identity across the uniforms, the posters and the website.",
+      "color": "#17382B"
+    }
+  ]
 }

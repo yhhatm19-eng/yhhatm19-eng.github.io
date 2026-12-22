@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 
@@ -63,6 +63,15 @@
       <div class="panel-head"><h2>بيانات الموقع</h2></div>
       <form id="settings-form" class="form">
         <label>العنوان الرئيسي <input name="tagline" required></label>
+        <fieldset>
+          <legend>صورة البداية <small>تظهر داخل الشعار، وتنفتح مع السكرول</small></legend>
+          <div id="hero-preview" class="hero-preview"></div>
+          <label>غيّر الصورة <input name="hero_image" type="file" accept="image/*"></label>
+          <small>الأفضل صورة عرضية بعرض 2000 بكسل أو أكثر، وبدون كتابة عند الأطراف.</small>
+          <label>الجزء المهم من الصورة (يبان على الجوال)
+            <select name="hero_focus"><option value="right">اليمين</option><option value="center">الوسط</option><option value="left">اليسار</option></select></label>
+          <label>المشروع اللي تفتحه <select name="hero_work"></select></label>
+        </fieldset>
         <label>نبذة تحت العنوان <textarea name="intro" rows="3"></textarea></label>
         <label>قسم عنّي <textarea name="about" rows="3"></textarea></label>
         <label>سنوات الخبرة <input name="years" type="number" min="0" max="60" inputmode="numeric"></label>
@@ -142,6 +151,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="admin.js"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>

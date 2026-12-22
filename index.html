@@ -11,123 +11,99 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700&family=Readex+Pro:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700&family=Readex+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#works" data-i18n="skip">تخطَّ إلى الأعمال</a>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="حاتم، الرئيسية"><span class="mark-img" aria-hidden="true"></span><img src="assets/wordmark.svg" alt="HATEM" class="wordmark"></a>
+  <a class="brand" href="#home" aria-label="حاتم، الرئيسية"><span class="mark-img" aria-hidden="true"></span><img src="assets/wordmark.svg" alt="HATEM" class="wordmark"></a>
   <nav aria-label="الأقسام">
     <a href="#works" data-i18n="nWorks">الأعمال</a>
     <a href="#services" data-i18n="nServices">الخدمات</a>
-    <a href="#process" data-i18n="nProcess">طريقتي</a>
     <a href="#about" data-i18n="nAbout">عنّي</a>
   </nav>
   <div class="top-end">
     <button type="button" class="lang" id="lang" lang="en">EN</button>
-    <a href="#contact" class="nav-cta"><span data-i18n="cta">ابدأ مشروعك</span> <span class="arrow" aria-hidden="true"></span></a>
+    <a href="#contact" class="nav-cta" data-i18n="cta">ابدأ مشروعك</a>
   </div>
 </header>
 
-<main>
-  <section class="hero" aria-labelledby="hero-title">
-    <h1 id="hero-title" data-bind="tagline"></h1>
-    <div class="hero-foot">
-      <p class="hero-intro" data-bind="intro"></p>
-      <div class="hero-actions">
-        <a class="btn btn-ink" href="#works" data-i18n="seeWorks">شوف الأعمال</a>
-        <a class="link-arrow" href="#contact"><span data-i18n="request">اطلب مشروعك</span> <span class="arrow" aria-hidden="true"></span></a>
+<main id="home">
+  <!-- The logo is a window onto the work: it opens to full screen while scrolling (see "hero" in app.js) -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <div class="stage">
+      <div class="window" id="window"><img id="hero-img" alt="" fetchpriority="high"></div>
+      <div class="hero-text" id="hero-text">
+        <h1 id="hero-title" data-bind="tagline">مصمم جرافيك ومسوق الكتروني ومبرمج مواقع للمتاجر الناشئة</h1>
+        <p class="hero-intro" data-bind="intro">أشتغل مع أصحاب المتاجر والمشاريع. أبدأ من فهم مشروعك وجمهورك، وبعدها نبني له شكل وصوت يميّزه.</p>
+        <div class="hero-actions">
+          <a class="btn btn-ink" href="#contact" data-i18n="cta">ابدأ مشروعك</a>
+          <a class="link" href="#works" data-i18n="seeWorks">شوف الأعمال</a>
+        </div>
       </div>
+      <button class="hero-cap" id="hero-cap" type="button" hidden><strong id="hero-cap-t"></strong><span data-i18n="view">شوف المشروع</span></button>
     </div>
   </section>
 
-  <div class="reel-wrap" id="reel" hidden>
-    <div class="reel-frame" id="reel-slides"></div>
-    <div class="reel-dots" id="reel-dots"></div>
-  </div>
-
-  <div class="strip" aria-hidden="true"><div class="strip-track" id="strip"></div></div>
-
   <section id="works" class="works" aria-labelledby="works-title">
-    <div class="section-head">
-      <div>
-        <p class="kicker" data-i18n="k1">(01) مختارات</p>
-        <h2 id="works-title" data-i18n="nWorks">الأعمال</h2>
-      </div>
-      <div class="filters" role="group" aria-label="تصفية حسب النوع"></div>
-    </div>
-    <ul class="grid" id="grid"></ul>
-    <p class="empty" id="works-empty" hidden data-i18n="empty">ما فيه أعمال في هذا القسم حالياً.</p>
+    <h2 id="works-title" data-i18n="nWorks">الأعمال</h2>
+    <div id="works-body"></div>
+    <p class="empty" id="works-empty" hidden data-i18n="empty">ما فيه أعمال حالياً.</p>
   </section>
 
   <section id="services" class="services" aria-labelledby="services-title">
-    <div class="split-head">
-      <p class="kicker" data-i18n="k2">(02) الخدمات</p>
-      <h2 id="services-title" data-i18n="servicesTitle">وش أقدر أسوي لمشروعك</h2>
-    </div>
-    <ol class="service-list" id="services-list"></ol>
-  </section>
-
-  <section id="process" class="process" aria-labelledby="process-title">
-    <div class="split-head">
-      <p class="kicker" data-i18n="k3">(03) طريقة الشغل</p>
-      <h2 id="process-title" data-i18n="processTitle">من الفكرة للإطلاق، بأربع خطوات واضحة</h2>
-    </div>
+    <h2 id="services-title" data-i18n="servicesTitle">وش أقدر أسوي لمشروعك</h2>
+    <ul class="service-list" id="services-list"></ul>
+    <h3 class="steps-title" data-i18n="processTitle">من الفكرة للإطلاق، بأربع خطوات واضحة</h3>
     <ol class="steps">
-      <li class="reveal"><span class="n">01</span><h3 data-i18n="s1">نفهم</h3><p data-i18n="s1t">جلسة قصيرة نعرف فيها مشروعك وجمهورك ومنافسيك.</p></li>
-      <li class="reveal"><span class="n">02</span><h3 data-i18n="s2">نخطط</h3><p data-i18n="s2t">اتجاه بصري ومحتوى واضح، تعتمده قبل ما نبدأ التنفيذ.</p></li>
-      <li class="reveal"><span class="n">03</span><h3 data-i18n="s3">نصمم</h3><p data-i18n="s3t">تنفيذ على مراحل، مع جولتين تعديل مشمولة.</p></li>
-      <li class="reveal"><span class="n">04</span><h3 data-i18n="s4">نطلق</h3><p data-i18n="s4t">تسليم الملفات كاملة، ومتابعة بعد الإطلاق.</p></li>
+      <li><h4 data-i18n="s1">نفهم</h4><p data-i18n="s1t">جلسة قصيرة نعرف فيها مشروعك وجمهورك ومنافسيك.</p></li>
+      <li><h4 data-i18n="s2">نخطط</h4><p data-i18n="s2t">اتجاه بصري ومحتوى واضح، تعتمده قبل ما نبدأ التنفيذ.</p></li>
+      <li><h4 data-i18n="s3">نصمم</h4><p data-i18n="s3t">تنفيذ على مراحل، مع جولتين تعديل مشمولة.</p></li>
+      <li><h4 data-i18n="s4">نطلق</h4><p data-i18n="s4t">تسليم الملفات كاملة، ومتابعة بعد الإطلاق.</p></li>
     </ol>
   </section>
 
   <section id="about" class="about" aria-labelledby="about-title">
-    <p class="kicker" data-i18n="k4">(04) عنّي</p>
     <h2 id="about-title" class="sr-only" data-i18n="nAbout">عنّي</h2>
-    <p class="about-text reveal" data-bind="about"></p>
-    <p class="stat" id="stat-years"><span class="stat-num" dir="ltr">+<span data-count>0</span></span><span class="stat-lbl" data-i18n="years">سنوات خبرة</span></p>
-  </section>
-
-  <section id="brief" class="brief" aria-labelledby="brief-title">
-    <p class="kicker" data-i18n="k5">(05) مساعد التصميم</p>
-    <div class="brief-body">
-      <h2 id="brief-title" data-i18n="bTitle">اوصف التصميم اللي تبغاه</h2>
-      <p class="brief-lead" data-i18n="bLead">اكتب فكرتك بكلامك، والمساعد الذكي يرتّبها لك طلب واضح ترسله لي مباشرة.</p>
-      <form id="brief-form" class="brief-form">
-        <fieldset class="seg">
-          <legend class="sr-only" data-i18n="bType">نوع التصميم</legend>
-          <label><input type="radio" name="type" value="image" checked><span data-i18n="bImage">صورة</span></label>
-          <label><input type="radio" name="type" value="video"><span data-i18n="bVideo">فيديو</span></label>
-        </fieldset>
-        <label class="sr-only" for="brief-text" data-i18n="bTitle">اوصف التصميم اللي تبغاه</label>
-        <textarea id="brief-text" name="description" rows="5" maxlength="1500" required minlength="10"></textarea>
-        <div class="brief-actions">
-          <button class="btn btn-ink" type="submit" data-i18n="bGo">رتّب طلبي</button>
-          <span class="brief-status" id="brief-status" role="status"></span>
-        </div>
-      </form>
-      <div id="brief-out" class="brief-out" hidden></div>
-    </div>
+    <p class="about-text" data-bind="about">مبرمج بالتخصص ومصمم بالشغف. أجمع بين التصميم والتسويق والتقنية عشان أسلّمك شغل شكله جميل ويحقق نتيجة.</p>
+    <p class="stat" id="stat-years"><span class="stat-num" dir="ltr">+<span data-count>5</span></span><span data-i18n="years">سنوات خبرة</span></p>
   </section>
 
   <section id="contact" class="contact" aria-labelledby="contact-title">
     <div class="contact-in">
-      <p class="kicker" data-i18n="k6">(06) تواصل</p>
       <h2 id="contact-title"><span data-i18n="c1">عندك مشروع؟</span> <span data-i18n="c2">خلنا نتكلم.</span></h2>
+      <div class="brief">
+        <form id="brief-form" class="brief-form">
+          <label for="brief-text" id="brief-label" data-i18n="bTitle">اكتب فكرتك بكلامك</label>
+          <textarea id="brief-text" name="description" rows="5" maxlength="1500" required minlength="10"></textarea>
+          <fieldset class="seg">
+            <legend class="sr-only" data-i18n="bType">نوع التصميم</legend>
+            <label><input type="radio" name="type" value="image" checked><span data-i18n="bImage">صورة</span></label>
+            <label><input type="radio" name="type" value="video"><span data-i18n="bVideo">فيديو</span></label>
+            <label><input type="radio" name="type" value="other"><span data-i18n="bOther">موقع أو غيره</span></label>
+          </fieldset>
+          <div class="brief-actions">
+            <button class="btn btn-paper" type="submit" id="brief-go">أرسلها على واتساب</button>
+            <span class="brief-status" id="brief-status" role="status"></span>
+          </div>
+        </form>
+        <div id="brief-out" class="brief-out" hidden></div>
+      </div>
       <ul class="contact-links" id="contact-links"></ul>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <span class="brand"><span class="mark-img small" aria-hidden="true"></span>© <span id="year"></span> <span data-i18n="name">حاتم</span></span>
-  <a href="#" data-i18n="top">للأعلى ↑</a>
+  <span>© <span id="year"></span> <span data-i18n="name">حاتم</span></span>
+  <a href="#home" data-i18n="top">للأعلى</a>
 </footer>
 
 <dialog id="work-dialog" aria-labelledby="dlg-title">
-  <button class="dlg-close" type="button" data-i18n="close">إغلاق ✕</button>
+  <button class="dlg-close" type="button" data-i18n="close">إغلاق</button>
   <div class="dlg-body">
     <div class="dlg-media" id="dlg-media"></div>
     <aside class="dlg-info">
@@ -135,12 +111,10 @@
       <h3 id="dlg-title"></h3>
       <dl class="dlg-meta" id="dlg-meta"></dl>
       <p id="dlg-desc"></p>
-      <a id="dlg-link" class="btn btn-line" target="_blank" rel="noopener" hidden data-i18n="visit">زيارة المشروع</a>
+      <a id="dlg-link" class="btn btn-ink" target="_blank" rel="noopener" hidden data-i18n="visit">زيارة المشروع</a>
     </aside>
   </div>
 </dialog>
-
-<div class="grid-overlay" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

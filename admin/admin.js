@@ -44,11 +44,11 @@ async function deleteDir(dir) {
 }
 
 /* ---------- images ---------- */
-function resizeToJpegB64(file) {
+function resizeToJpegB64(file, max = MAX_SIDE) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+      const k = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       const ctx = c.getContext("2d");
@@ -105,6 +105,7 @@ $(".tabs").addEventListener("click", e => {
 
 /* ---------- works list ---------- */
 function renderWorks() {
+  fillHeroWorks($("#settings-form").hero_work.value || site.hero?.work); // keep the picker in step with the list
   $("#works-count").textContent = `(${works.length})`;
   $("#no-works").hidden = works.length > 0;
   $("#work-list").innerHTML = works.map((w, i) => `
@@ -220,6 +221,22 @@ $("#work-form").addEventListener("submit", async e => {
   } finally { btn.disabled = false; btn.textContent = "حفظ العمل"; }
 });
 
+/* ---------- opening picture (shown inside the logo) ---------- */
+let heroNew = null;
+function renderHeroPreview() {
+  const f = $("#settings-form"), src = heroNew ? URL.createObjectURL(heroNew) : site.hero?.image && siteSrc(site.hero.image);
+  const pos = { right: "100%", left: "0%" }[f.hero_focus.value] || "50%";
+  $("#hero-preview").innerHTML = src ? `<img class="in-mark" src="${esc(src)}" alt="الصورة داخل الشعار" style="object-position:${pos}"><img class="on-phone" src="${esc(src)}" alt="الصورة على الجوال" style="object-position:${pos}">` : "";
+}
+$("#settings-form").hero_image.addEventListener("change", e => { heroNew = e.target.files[0] || null; renderHeroPreview(); });
+$("#settings-form").hero_focus.addEventListener("change", renderHeroPreview);
+
+function fillHeroWorks(id) {
+  const s = $("#settings-form").hero_work;
+  s.innerHTML = `<option value="">بدون مشروع</option>` + works.map(w => `<option value="${esc(w.id)}">${esc(w.title)}</option>`).join("");
+  s.value = works.some(w => w.id === id) ? id : "";
+}
+
 /* ---------- site settings ---------- */
 function serviceRow(s = { title: "", text: "" }) {
   const d = document.createElement("div"); d.className = "svc";
@@ -236,6 +253,10 @@ function fillSettings() {
   for (const k of ["tagline", "intro", "about", "tagline_en", "intro_en", "about_en"]) f[k].value = site[k] || "";
   f.years.value = site.years || "";
   f.assistant_url.value = site.assistant_url || "";
+  heroNew = null; f.hero_image.value = "";
+  f.hero_focus.value = site.hero?.focus || "center";
+  fillHeroWorks(site.hero?.work);
+  renderHeroPreview();
   for (const k of ["whatsapp", "email", "linkedin", "instagram", "x", "behance"]) f[k].value = (site.contact || {})[k] || "";
   const box = $("#services-edit"); box.innerHTML = "";
   (site.services || []).forEach(s => box.appendChild(serviceRow(s)));
@@ -250,6 +271,7 @@ $("#settings-form").addEventListener("submit", async e => {
     tagline_en: f.tagline_en.value.trim(), intro_en: f.intro_en.value.trim(), about_en: f.about_en.value.trim(),
     years: +f.years.value || 0,
     assistant_url: f.assistant_url.value.trim(),
+    hero: { ...site.hero, work: f.hero_work.value, focus: f.hero_focus.value },
     services: [...document.querySelectorAll("#services-edit .svc")]
       .map(d => {
         const [t, te] = d.querySelectorAll("input"), [x, xe] = d.querySelectorAll("textarea");
@@ -260,8 +282,13 @@ $("#settings-form").addEventListener("submit", async e => {
   };
   btn.disabled = true;
   try {
+    if (heroNew) {
+      const path = `assets/hero-${Date.now().toString(36)}.jpg`;
+      await putFile(path, await resizeToJpegB64(heroNew, 2400), "صورة البداية");
+      next.hero.image = path;
+    }
     siteSha = await putFile("data/site.json", utf8ToB64(JSON.stringify(next, null, 2) + "\n"), "تحديث بيانات الموقع", siteSha);
-    site = next; toast("انحفظت البيانات. الموقع يتحدث خلال دقيقة تقريباً.");
+    site = next; fillSettings(); toast("انحفظت البيانات. الموقع يتحدث خلال دقيقة تقريباً.");
   } catch (err) { toast(err.message, true); }
   finally { btn.disabled = false; }
 });
