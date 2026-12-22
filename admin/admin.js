@@ -17,6 +17,12 @@ async function gh(path, opts = {}) {
   });
   if (r.status === 404 && opts.allow404) return null;
   if (!r.ok) {
+    if (r.status === 403 || r.status === 429) {
+      // 403 means either a missing permission or GitHub's rate limit; GitHub's own message tells which
+      const gm = (await r.json().catch(() => ({}))).message || "";
+      if (r.status === 429 || /rate limit/i.test(gm)) throw new Error("GitHub وقّف الطلبات مؤقتاً بسبب كثرتها. انتظر دقائق وحاول مرة ثانية.");
+      throw new Error(`المفتاح ما عنده صلاحية الكتابة على المستودع. سوّ مفتاح جديد بصلاحية Contents: Read and write لمستودع ${cfg.repo}، وبعدها: خروج ← ربط هذا الجهاز من جديد. (GitHub: ${gm || 403})`);
+    }
     const msg = { 401: "المفتاح غير صحيح أو منتهي.", 403: "المفتاح ما عنده صلاحية الكتابة على المستودع.", 404: "ما لقيت المستودع أو الملف. تأكد من الاسم والفرع.", 409: "الملف تغيّر من مكان ثاني. حدّث الصفحة وحاول مرة ثانية.", 422: "GitHub رفض الطلب. تأكد من الفرع والبيانات." }[r.status];
     throw new Error(msg || `خطأ من GitHub (${r.status}).`);
   }
