@@ -7,7 +7,7 @@
     "client": "",
     "description": "تصميم تجريبي لعطر ( زخارف ) مستلهم من التراث العسيري",
     "link": "",
-    "featured": false,
+    "featured": true,
     "cover": "assets/works/w-mxz4ddxi/cover-mxz4ddxi.jpg",
     "images": [
       "assets/works/w-mxz4ddxi/img-mxz4ddxi-1.jpg",
@@ -47,7 +47,7 @@
     "client": "",
     "description": "موقع عربي لفكرة سعودية تساعد الناس يناموا ويصحوا في الوقت المناسب. فيه حاسبة تقترح أوقات النوم حسب دورات النوم، ومساعد يجاوب على أسئلة النوم، وصفحات للدراسات والنصائح. الهوية ليلية هادئة: أسود عميق، وكريمي فاتح، ولمسة نحاسية.",
     "link": "",
-    "featured": true,
+    "featured": false,
     "cover": "assets/works/nomi/cover.jpg",
     "images": [
       "assets/works/nomi/img-mxz51mt6-1.jpg"
