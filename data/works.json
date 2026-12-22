@@ -107,22 +107,6 @@
     "featured": false
   },
   {
-    "id": "beach-bar",
-    "title": "بار شاطئي اقتصادي: تصوّر تصميم",
-    "title_en": "Budget beach bar: design concept",
-    "category": "تصاميم هندسية",
-    "category_en": "Spatial design",
-    "year": "2026",
-    "description": "تصوّر تصميم لبار شاطئي بسيط بميزانية محدودة: هيكل خشب ومظلة قماش، وشعار مقصوص بإضاءة LED خلفية، ولمبات معلّقة دافئة. فيه لوحة تنفيذ كاملة: مناظر من الأمام والجانب والخلف والأعلى، والأبعاد (200×90 سم، والارتفاع 220 سم)، وتفاصيل التثبيت والتخزين، وقائمة مواد بتكلفة تقديرية، وخطوات التركيب. كل المواد متوفرة في السوق المحلي، والبار يتفكك وينتقل بسهولة.",
-    "description_en": "A design concept for a simple, budget-friendly beach bar: a timber frame with a fabric canopy, a cut-out logo with LED backlighting, and warm pendant lights. It comes with a full build sheet: front, side, back and top views, dimensions (200×90 cm, 220 cm high), fixing and storage details, a costed materials list and assembly steps. Every material is available locally, and the bar can be taken apart and moved easily.",
-    "cover": "assets/works/beach-bar/cover.jpg",
-    "images": [
-      "assets/works/beach-bar/views.jpg"
-    ],
-    "link": "",
-    "featured": false
-  },
-  {
     "id": "reel-voice",
     "title": "ريل تيك توك: هل صوتك حلو؟",
     "title_en": "TikTok reel: Is your voice good?",
