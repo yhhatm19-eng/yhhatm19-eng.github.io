@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700&family=Readex+Pro:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -35,7 +35,7 @@
   <!-- The logo is a window onto the work: it opens to full screen while scrolling (see "hero" in app.js) -->
   <section class="hero" id="hero" aria-labelledby="hero-title">
     <div class="stage">
-      <div class="window" id="window"><img id="hero-img" alt="" fetchpriority="high"></div>
+      <div class="window" id="window"><img id="hero-img" alt="" fetchpriority="high"><video id="hero-video" muted playsinline loop preload="auto" hidden></video></div>
       <div class="hero-text" id="hero-text">
         <h1 id="hero-title" data-bind="tagline">مصمم جرافيك ومسوق الكتروني ومبرمج مواقع للمتاجر الناشئة</h1>
         <p class="hero-intro" data-bind="intro">أشتغل مع أصحاب المتاجر والمشاريع. أبدأ من فهم مشروعك وجمهورك، وبعدها نبني له شكل وصوت يميّزه.</p>
@@ -44,6 +44,7 @@
           <a class="link" href="#works" data-i18n="seeWorks">شوف الأعمال</a>
         </div>
       </div>
+      <div class="hero-play" id="hero-play" hidden><button type="button" id="v-play"></button><button type="button" id="v-sound"></button></div>
       <button class="hero-cap" id="hero-cap" type="button" hidden><strong id="hero-cap-t"></strong><span data-i18n="view">شوف المشروع</span></button>
     </div>
   </section>
@@ -115,6 +116,6 @@
     </aside>
   </div>
 </dialog>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

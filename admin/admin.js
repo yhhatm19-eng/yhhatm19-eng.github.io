@@ -228,7 +228,7 @@ function renderHeroPreview() {
   const pos = { right: "100%", left: "0%" }[f.hero_focus.value] || "50%";
   $("#hero-preview").innerHTML = src ? `<img class="in-mark" src="${esc(src)}" alt="الصورة داخل الشعار" style="object-position:${pos}"><img class="on-phone" src="${esc(src)}" alt="الصورة على الجوال" style="object-position:${pos}">` : "";
 }
-$("#settings-form").hero_image.addEventListener("change", e => { heroNew = e.target.files[0] || null; renderHeroPreview(); });
+$("#settings-form").hero_image.addEventListener("change", e => { heroNew = e.target.files[0] || null; if (heroNew) $("#settings-form").hero_mode.value = "image"; renderHeroPreview(); }); // a new picture means: show the picture
 $("#settings-form").hero_focus.addEventListener("change", renderHeroPreview);
 
 function fillHeroWorks(id) {
@@ -254,6 +254,8 @@ function fillSettings() {
   f.years.value = site.years || "";
   f.assistant_url.value = site.assistant_url || "";
   heroNew = null; f.hero_image.value = "";
+  f.hero_mode.closest("label").hidden = !site.hero?.video;
+  f.hero_mode.value = site.hero?.mode === "video" ? "video" : "image";
   f.hero_focus.value = site.hero?.focus || "center";
   fillHeroWorks(site.hero?.work);
   renderHeroPreview();
@@ -271,7 +273,7 @@ $("#settings-form").addEventListener("submit", async e => {
     tagline_en: f.tagline_en.value.trim(), intro_en: f.intro_en.value.trim(), about_en: f.about_en.value.trim(),
     years: +f.years.value || 0,
     assistant_url: f.assistant_url.value.trim(),
-    hero: { ...site.hero, work: f.hero_work.value, focus: f.hero_focus.value },
+    hero: { ...site.hero, work: f.hero_work.value, focus: f.hero_focus.value, mode: f.hero_mode.value },
     services: [...document.querySelectorAll("#services-edit .svc")]
       .map(d => {
         const [t, te] = d.querySelectorAll("input"), [x, xe] = d.querySelectorAll("textarea");

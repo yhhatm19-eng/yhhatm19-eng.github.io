@@ -177,6 +177,8 @@ const MARK = { w: 888, h: 726, x: 174, y: 168, r: 78 }; // x, y, r: widest solid
 // the logo's bars as plain corner points: cheap for the browser to redraw at any size
 const BARS = [[[684,691],[859,500],[859,288],[569,593],[568,600],[668,699]],[[410,685],[860,203],[860,138],[855,136],[833,156],[405,621],[392,641],[392,687],[396,697]],[[70,677],[283,446],[284,437],[265,420],[250,418],[38,649],[37,657],[58,678]],[[340,626],[844,80],[848,68],[826,47],[818,47],[797,68],[330,574],[330,627]],[[262,581],[658,156],[644,136],[635,132],[624,140],[232,563],[228,575],[246,591]],[[42,580],[494,86],[494,26],[426,89],[33,515],[26,526],[26,586]],[[34,431],[314,129],[214,22],[202,27],[26,219],[26,427]],[[330,397],[554,154],[554,99],[546,98],[522,122],[288,377],[283,389],[308,413]]];
 const hero = $("#hero"), win = $("#window"), heroImg = $("#hero-img"), heroText = $("#hero-text"), heroCap = $("#hero-cap");
+const film = $("#hero-video"), filmBar = $("#hero-play");
+let movie = null, aim = [.5, .5]; // aim: the point of the picture that sits inside the closed logo
 let H = null;
 function layoutHero() {
   const W = win.clientWidth, V = win.clientHeight, narrow = W < 900, rtl = document.documentElement.dir === "rtl";
@@ -198,22 +200,63 @@ function drawHero() {
   win.style.clipPath = z >= 1 ? "none"
     : `path("${BARS.map(b => "M" + b.map(([x, y]) => (ox + x * s).toFixed(1) + " " + (oy + y * s).toFixed(1)).join("L") + "Z").join("")}")`;
   const q = 1 - soft(e / .8);
-  heroImg.style.transform = `translate3d(${(H.cx - H.W / 2) * q}px, ${(H.cy - H.V / 2) * q}px, 0) scale(${1 + .06 * (1 - e)})`;
+  heroImg.style.transform = `translate3d(${(H.cx - H.W * aim[0]) * q}px, ${(H.cy - H.V * aim[1]) * q}px, 0) scale(${1 + .06 * (1 - e)})`;
+  film.style.transform = heroImg.style.transform; opened = z >= .97;
   const t = 1 - soft(p / .3);
   heroText.style.opacity = t; heroText.style.transform = `translate3d(0, ${(1 - t) * -48}px, 0)`;
   heroText.style.visibility = t > .01 ? "" : "hidden";
   const c = soft((p - .8) / .2);
-  heroCap.style.opacity = c; heroCap.style.visibility = c > .01 ? "visible" : "hidden";
-  document.documentElement.classList.toggle("over-image", !calm && z > .8 && scrollY < H.end);
+  for (const el of [heroCap, filmBar]) { el.style.opacity = c; el.style.visibility = c > .01 ? "visible" : "hidden"; }
+  document.documentElement.classList.toggle("over-image", !movie && !calm && z > .8 && scrollY < H.end);
 }
 function renderHeroCap() {
-  const w = works.find(x => x.id === site.hero?.work);
-  const src = site.hero?.image || works[0]?.cover;
+  const h = site.hero || {}, v = h.mode === "video" && h.video;
+  const w = !v && works.find(x => x.id === h.work);
+  pickFilm(v);
+  const src = v ? v[film.dataset.cut + "_poster"] : h.image || works[0]?.cover;
   if (src && heroImg.getAttribute("src") !== src) { heroImg.src = src; heroImg.decode().catch(() => {}).then(() => win.classList.add("ready")); }
-  heroImg.style.objectPosition = `${{ right: 100, left: 0 }[site.hero?.focus] ?? 50}% 50%`; // which side to keep when the screen is narrow
+  heroImg.style.objectPosition = `${v ? 50 : { right: 100, left: 0 }[h.focus] ?? 50}% 50%`; // which side to keep when the screen is narrow
   heroCap.hidden = !w; if (!w) return;
   $("#hero-cap-t").textContent = tr(w, "title"); heroCap.onclick = () => openWork(w.id);
 }
+
+/* Film in the logo. Two cuts: wide, and a tall one for phones (picture above, words below).
+   While the logo is closed only its dark, colourful part repeats, so the logo always stands out from the page.
+   Once the logo is fully open the film simply plays on to the end and starts again. */
+let opened = false, paused = calm, seen = true;
+function pickFilm(v) {
+  movie = v || null; film.hidden = filmBar.hidden = !v; aim = [.5, .5];
+  if (!v) { film.pause(); film.removeAttribute("src"); film.classList.remove("on"); return; }
+  const cut = innerWidth / innerHeight < .8 ? "tall" : "wide";
+  aim = cut === "tall" ? [.5, .33] : [.25, .45];
+  if (film.dataset.cut !== cut || !film.getAttribute("src")) {
+    film.dataset.cut = cut; film.classList.remove("on"); film.src = v[cut];
+    film.onloadedmetadata = () => { film.currentTime = v.loop[0] + 1.5; }; // same frame as the still picture
+    film.onplaying = () => film.classList.add("on");
+  }
+  runFilm(); filmLabels();
+}
+function runFilm() { if (movie && !paused && seen && !document.hidden) film.play().catch(() => {}); else film.pause(); } // a refused autoplay leaves the still picture
+function filmLabels() {
+  const en = lang === "en";
+  $("#v-play").textContent = paused ? (en ? "Play" : "شغّل") : (en ? "Pause" : "أوقف");
+  $("#v-sound").textContent = film.muted ? (en ? "Sound on" : "شغّل الصوت") : (en ? "Mute" : "اكتم الصوت");
+}
+$("#v-play").onclick = () => { paused = !paused; runFilm(); filmLabels(); };
+$("#v-sound").onclick = () => { film.muted = !film.muted; if (paused) paused = false; runFilm(); filmLabels(); };
+(function keepLoop() {
+  if (movie && !opened && !film.paused && !film.seeking) {
+    const [a, b] = movie.loop, t = film.currentTime;
+    if (t >= b || t < a - .1) film.currentTime = a;
+    if (!film.muted) { film.muted = true; filmLabels(); } // the sound belongs to the open film
+  }
+  requestAnimationFrame(keepLoop);
+})();
+if ("IntersectionObserver" in window) new IntersectionObserver(es => { // off screen: stop, and go quiet
+  seen = es[es.length - 1].isIntersecting; if (!seen) film.muted = true;
+  runFilm(); filmLabels();
+}).observe(win);
+document.addEventListener("visibilitychange", runFilm);
 // A mouse wheel moves the page in jumps; the picture follows them smoothly instead of jumping along.
 let running = false, last = 0;
 function glide(now) {
@@ -223,7 +266,7 @@ function glide(now) {
   drawHero();
 }
 addEventListener("scroll", () => { if (!running && H) { running = true; last = performance.now(); requestAnimationFrame(glide); } }, { passive: true });
-addEventListener("resize", () => layoutHero());
+addEventListener("resize", () => { renderHeroCap(); layoutHero(); }); // a turned phone may need the other cut
 
 function openWork(id) {
   const w = works.find(x => x.id === id); if (!w) return;

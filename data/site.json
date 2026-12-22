@@ -38,7 +38,18 @@
   "assistant_url": "",
   "hero": {
     "image": "assets/hero.jpg",
-    "work": "beach-bar"
+    "work": "beach-bar",
+    "mode": "image",
+    "video": {
+      "wide": "assets/hero-wide.mp4",
+      "tall": "assets/hero-tall.mp4",
+      "wide_poster": "assets/hero-wide.jpg",
+      "tall_poster": "assets/hero-tall.jpg",
+      "loop": [
+        15.1,
+        23.2
+      ]
+    }
   },
   "series": [
     {
