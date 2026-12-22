@@ -39,7 +39,7 @@
   "hero": {
     "image": "assets/hero.jpg",
     "work": "beach-bar",
-    "mode": "image",
+    "mode": "video",
     "video": {
       "wide": "assets/hero-wide.mp4",
       "tall": "assets/hero-tall.mp4",
@@ -49,7 +49,8 @@
         15.1,
         23.2
       ]
-    }
+    },
+    "focus": "center"
   },
   "series": [
     {
