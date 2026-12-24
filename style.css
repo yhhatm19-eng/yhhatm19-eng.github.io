@@ -55,6 +55,8 @@ section[id] { scroll-margin-top: 64px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 30px; font: 500 16px var(--body); text-decoration: none; cursor: pointer; border: 0; transition: background .2s; }
 .btn-ink { background: var(--ink); color: var(--paper); }
 .btn-ink:hover { background: #3A3E4A; }
+.btn-line { box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-line:hover { background: var(--ink); color: var(--paper); }
 .btn-paper { background: var(--paper); color: var(--ink); }
 .btn-paper:hover { background: #fff; }
 .link { font: 500 16px var(--body); color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1px; }
@@ -125,6 +127,7 @@ section[id] { scroll-margin-top: 64px; }
 .service-list li { display: grid; grid-template-columns: 7fr 5fr; gap: 8px var(--gap); align-items: center; padding: clamp(24px, 2.6vw, 40px) 0; border-top: 1px solid var(--ink); }
 .service-list h3 { font-size: clamp(26px, 3.9vw, 60px); }
 .service-list p { color: var(--ink-soft); max-width: 44ch; }
+.services-cta { margin-top: clamp(28px, 3vw, 44px); }
 .steps-title { font-size: clamp(20px, 1.9vw, 28px); font-weight: 500; margin-top: clamp(56px, 7vw, 110px); }
 .steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px var(--gap); }
 .steps h4 { font-size: 20px; margin-bottom: 6px; color: var(--accent); }
@@ -195,6 +198,8 @@ dialog::backdrop { background: rgba(24, 25, 30, .8); }
   .top nav { display: none; }
   .hero-text { inset-inline: var(--pad); width: auto; justify-content: flex-end; padding-bottom: 30px; }
   .hero h1 { font-size: clamp(27px, 7.6vw, 54px); }
+  .hero-actions { gap: 8px 12px; }
+  .hero-actions .btn { min-height: 50px; padding: 0 20px; }
   .hero-intro { margin: 12px 0 20px; font-size: 16px; line-height: 1.75; }
   .hero-cap { flex-direction: column; align-items: flex-start; gap: 8px; }
   .service-list li, .about, .contact-in, .dlg-body { grid-template-columns: 1fr; }

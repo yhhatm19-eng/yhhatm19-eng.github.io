@@ -1,0 +1,312 @@
+{
+  "packages": [
+    {
+      "id": "light",
+      "name": "الخفيفة",
+      "name_en": "Light",
+      "price": 500,
+      "who": "لمن يبغى تصاميم مرتبة وينشرها بنفسه.",
+      "who_en": "For anyone who wants tidy designs and posts them on their own.",
+      "counts": {
+        "posters": 6,
+        "reels": 1,
+        "motion": 0,
+        "shoots": 0,
+        "photos": 0,
+        "platforms": 0,
+        "campaigns": 0,
+        "copy": true,
+        "plan": false,
+        "replies": false
+      },
+      "items": [
+        {
+          "title": "البوسترات",
+          "text": "6 بوسترات على هويتك، لعروضك وخدماتك ومناسباتك.",
+          "title_en": "Posters",
+          "text_en": "6 posters in your brand style for offers, services and occasions."
+        },
+        {
+          "title": "الريلز",
+          "text": "ريل واحد، مونتاج من مقاطع تصوّرها أنت بجوالك، ونعطيك طريقة التصوير.",
+          "title_en": "Reels",
+          "text_en": "1 reel, edited from clips you film on your phone; we tell you how to shoot them."
+        },
+        {
+          "title": "النصوص",
+          "text": "نكتب لك نص كل بوستر ونص الريل.",
+          "title_en": "Copywriting",
+          "text_en": "We write the text for every poster and for the reel."
+        },
+        {
+          "title": "التسليم",
+          "text": "تستلم الملفات جاهزة بمقاس المنصة اللي تنشر فيها.",
+          "title_en": "Delivery",
+          "text_en": "Ready files, sized for the platform you post on."
+        }
+      ],
+      "excludes": "التصوير، والموشن جرافيك، وإدارة النشر، والحملات الإعلانية.",
+      "excludes_en": "Filming, motion graphics, publishing and ad campaigns."
+    },
+    {
+      "id": "basic",
+      "name": "الأساسية",
+      "name_en": "Basic",
+      "price": 1200,
+      "who": "لمن يبغى حضور منتظم من مقاطعه، بدون جلسة تصوير.",
+      "who_en": "For a regular presence from your own clips, with no shoot.",
+      "counts": {
+        "posters": 8,
+        "reels": 2,
+        "motion": 1,
+        "shoots": 0,
+        "photos": 0,
+        "platforms": 1,
+        "campaigns": 0,
+        "copy": true,
+        "plan": true,
+        "replies": false
+      },
+      "items": [
+        {
+          "title": "البوسترات",
+          "text": "8 بوسترات على هويتك، تتوزع على أسابيع الشهر.",
+          "title_en": "Posters",
+          "text_en": "8 posters in your brand style, spread over the month."
+        },
+        {
+          "title": "الريلز",
+          "text": "ريلين، مونتاج من مقاطع تصوّرها أنت بجوالك، ونعطيك طريقة التصوير.",
+          "title_en": "Reels",
+          "text_en": "2 reels, edited from clips you film on your phone; we tell you how to shoot them."
+        },
+        {
+          "title": "الموشن جرافيك",
+          "text": "فيديو واحد يشرح خدمتك أو يعلن عن عرضك.",
+          "title_en": "Motion graphics",
+          "text_en": "1 video that explains your service or announces an offer."
+        },
+        {
+          "title": "إدارة النشر",
+          "text": "خطة محتوى شهرية، ونشر على منصة وحدة، وتقرير آخر الشهر.",
+          "title_en": "Publishing",
+          "text_en": "A monthly content plan, posting on 1 platform and a report at month end."
+        }
+      ],
+      "excludes": "التصوير والحملات الإعلانية.",
+      "excludes_en": "Filming and ad campaigns."
+    },
+    {
+      "id": "start",
+      "name": "البداية",
+      "name_en": "Start",
+      "price": 2250,
+      "who": "أول باقة فيها تصوير حي وحملة إعلانية.",
+      "who_en": "The first package with a live shoot and an ad campaign.",
+      "counts": {
+        "posters": 8,
+        "reels": 4,
+        "motion": 1,
+        "shoots": 1,
+        "photos": 15,
+        "platforms": 2,
+        "campaigns": 1,
+        "copy": true,
+        "plan": true,
+        "replies": false
+      },
+      "items": [
+        {
+          "title": "التصوير",
+          "text": "جلسة وحدة حتى 4 ساعات: مكانك وفريقك وخدماتك، ومعها 15 صورة معالجة.",
+          "title_en": "Filming",
+          "text_en": "1 session of up to 4 hours: your place, team and services, plus 15 edited photos."
+        },
+        {
+          "title": "الريلز",
+          "text": "4 ريلز، علينا الفكرة والتصوير والمونتاج.",
+          "title_en": "Reels",
+          "text_en": "4 reels; we handle the idea, filming and editing."
+        },
+        {
+          "title": "البوسترات",
+          "text": "8 بوسترات لعروضك وخدماتك ومناسباتك.",
+          "title_en": "Posters",
+          "text_en": "8 posters for offers, services and occasions."
+        },
+        {
+          "title": "الموشن جرافيك",
+          "text": "فيديو واحد يشرح خدمتك أو يعلن عن عرضك.",
+          "title_en": "Motion graphics",
+          "text_en": "1 video that explains your service or announces an offer."
+        },
+        {
+          "title": "إدارة النشر",
+          "text": "خطة محتوى، ونشر على منصتين، وتقرير آخر الشهر.",
+          "title_en": "Publishing",
+          "text_en": "A content plan, posting on 2 platforms and a report at month end."
+        },
+        {
+          "title": "الحملات",
+          "text": "تجهيز حملة إعلانية وحدة ومتابعة نتائجها.",
+          "title_en": "Campaigns",
+          "text_en": "1 ad campaign, set up and tracked."
+        }
+      ],
+      "excludes": "",
+      "excludes_en": ""
+    },
+    {
+      "id": "growth",
+      "name": "النمو",
+      "name_en": "Growth",
+      "price": 4250,
+      "who": "لمشروع يبغى محتوى متجدد كل أسبوع على أكثر من منصة.",
+      "who_en": "For fresh content every week on more than one platform.",
+      "counts": {
+        "posters": 12,
+        "reels": 8,
+        "motion": 2,
+        "shoots": 2,
+        "photos": 30,
+        "platforms": 3,
+        "campaigns": 2,
+        "copy": true,
+        "plan": true,
+        "replies": false
+      },
+      "items": [
+        {
+          "title": "التصوير",
+          "text": "جلستين، كل وحدة حتى 4 ساعات، ومعها 30 صورة معالجة.",
+          "title_en": "Filming",
+          "text_en": "2 sessions of up to 4 hours each, plus 30 edited photos."
+        },
+        {
+          "title": "الريلز",
+          "text": "8 ريلز، يعني ريلين كل أسبوع.",
+          "title_en": "Reels",
+          "text_en": "8 reels: two every week."
+        },
+        {
+          "title": "البوسترات",
+          "text": "12 بوستر، 3 كل أسبوع.",
+          "title_en": "Posters",
+          "text_en": "12 posters: three every week."
+        },
+        {
+          "title": "الموشن جرافيك",
+          "text": "فيديوهين: واحد يعرّف بخدمتك، وواحد لعرض أو مناسبة.",
+          "title_en": "Motion graphics",
+          "text_en": "2 videos: one introducing your service, one for an offer or occasion."
+        },
+        {
+          "title": "إدارة النشر",
+          "text": "خطة محتوى، ونشر على 3 منصات، وتقرير آخر الشهر.",
+          "title_en": "Publishing",
+          "text_en": "A content plan, posting on 3 platforms and a report at month end."
+        },
+        {
+          "title": "الحملات",
+          "text": "حملتين إعلانية، نقارن بينها ونكمل على الأفضل.",
+          "title_en": "Campaigns",
+          "text_en": "2 ad campaigns; we compare them and build on the better one."
+        }
+      ],
+      "excludes": "",
+      "excludes_en": ""
+    },
+    {
+      "id": "full",
+      "name": "الشاملة",
+      "name_en": "Complete",
+      "price": 6800,
+      "who": "لمن يبغى يسلّم حساباته بالكامل ويتفرغ لشغله.",
+      "who_en": "For anyone who wants to hand over their accounts and focus on the business.",
+      "counts": {
+        "posters": 16,
+        "reels": 12,
+        "motion": 4,
+        "shoots": 3,
+        "photos": 50,
+        "platforms": 4,
+        "campaigns": 4,
+        "copy": true,
+        "plan": true,
+        "replies": true
+      },
+      "items": [
+        {
+          "title": "التصوير",
+          "text": "3 جلسات على مدار الشهر، كل وحدة حتى 4 ساعات، ومعها 50 صورة معالجة.",
+          "title_en": "Filming",
+          "text_en": "3 sessions through the month, up to 4 hours each, plus 50 edited photos."
+        },
+        {
+          "title": "الريلز",
+          "text": "12 ريل، يعني 3 كل أسبوع.",
+          "title_en": "Reels",
+          "text_en": "12 reels: three every week."
+        },
+        {
+          "title": "البوسترات",
+          "text": "16 بوستر، 4 كل أسبوع.",
+          "title_en": "Posters",
+          "text_en": "16 posters: four every week."
+        },
+        {
+          "title": "الموشن جرافيك",
+          "text": "4 فيديوهات، واحد كل أسبوع.",
+          "title_en": "Motion graphics",
+          "text_en": "4 videos: one every week."
+        },
+        {
+          "title": "إدارة الحسابات",
+          "text": "خطة محتوى، ونشر على 4 منصات، والرد على الرسائل والتعليقات، وتقرير آخر الشهر.",
+          "title_en": "Account management",
+          "text_en": "A content plan, posting on 4 platforms, replies to messages and comments, and a report at month end."
+        },
+        {
+          "title": "الحملات",
+          "text": "4 حملات إعلانية على مدار الشهر.",
+          "title_en": "Campaigns",
+          "text_en": "4 ad campaigns through the month."
+        }
+      ],
+      "excludes": "",
+      "excludes_en": ""
+    }
+  ],
+  "extras": [
+    {
+      "title": "ريل من مقاطع مصوّرة عندك",
+      "title_en": "A reel from clips you already have",
+      "price": 175
+    },
+    {
+      "title": "موشن جرافيك إضافي حتى 20 ثانية",
+      "title_en": "Extra motion graphic, up to 20 seconds",
+      "price": 350
+    },
+    {
+      "title": "جلسة تصوير إضافية في أبها وما حولها",
+      "title_en": "Extra shoot in and around Abha",
+      "price": 950
+    },
+    {
+      "title": "تصوير في مدينة ثانية",
+      "title_en": "Filming in another city",
+      "price": 0
+    },
+    {
+      "title": "هوية بصرية: شعار وألوان وخطوط ودليل استخدام",
+      "title_en": "Brand identity: logo, colours, type and a usage guide",
+      "price": 0
+    },
+    {
+      "title": "موقع أو متجر إلكتروني",
+      "title_en": "Website or online store",
+      "price": 0
+    }
+  ]
+}
