@@ -132,6 +132,7 @@
     "description": "ريل موشن جرافيك عمودي (1080×1920) مدته قرابة دقيقة. النص العربي يظهر كلمة كلمة على خلفية كريمي، مع موجة صوت متحركة وشريط تقدّم أعلى الشاشة، ويشرح بثلاث نقاط واختبار بسيط كيف تعرف إن صوتك حلو.",
     "description_en": "A vertical motion-graphics reel (1080×1920), about a minute long. Arabic text appears word by word on a cream background, with an animated sound wave and a progress bar, walking through three points and a simple test to tell if your voice is good.",
     "cover": "assets/works/reel-voice/cover.jpg",
+    "video": "assets/works/reel-voice/video.mp4",
     "images": [
       "assets/works/reel-voice/frame-0.jpg",
       "assets/works/reel-voice/frame-2.jpg",
