@@ -41,6 +41,7 @@ function renderSite() {
   const services = site.services || [];
   $("#services-list").innerHTML = services
     .map(s => `<li><h3>${esc(tr(s, "title"))}</h3><p>${esc(tr(s, "text"))}</p></li>`).join("");
+  renderClients();
   const contact = site.contact || {};
   const links = Object.keys(CONTACTS).filter(k => contact[k]).map(k => [k, contact[k]]);
   $("#contact-links").innerHTML = links.map(([k, v]) => {
@@ -50,6 +51,17 @@ function renderSite() {
   const st = $("#stat-years"), n = +site.years || 0, num = st.querySelector("[data-count]");
   st.hidden = !n; num.dataset.count = n;
   if (n && countIO) countIO.observe(st); else num.textContent = n;
+}
+
+// Client logos. Each gets about the same visual weight: a wide logo is wider and lower, a square one narrower and taller.
+function renderClients() {
+  const list = (site.clients || []).filter(c => c.logo);
+  $("#clients").hidden = !list.length;
+  $("#clients-list").innerHTML = list.map(c => `<li><img src="${esc(c.logo)}" alt="${esc(tr(c, "name"))}"></li>`).join("");
+  document.querySelectorAll("#clients-list img").forEach(img => {
+    const fit = () => img.naturalWidth && img.style.setProperty("--k", Math.sqrt(img.naturalWidth / img.naturalHeight).toFixed(3));
+    img.complete ? fit() : img.addEventListener("load", fit, { once: true });
+  });
 }
 
 // count the years up from 0 once the number comes into view

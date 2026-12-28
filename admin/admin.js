@@ -67,6 +67,38 @@ function resizeToJpegB64(file, max = MAX_SIDE) {
     img.src = URL.createObjectURL(file);
   });
 }
+// A logo stays PNG so its background can be see-through. A white background is removed and empty edges are trimmed.
+function logoToPngB64(file, max = 900) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(img.src);
+      const big = Math.max(img.width, img.height), k = file.type === "image/svg+xml" ? max / big : Math.min(1, max / big);
+      const c = document.createElement("canvas"), ctx = c.getContext("2d", { willReadFrequently: true });
+      const w = c.width = Math.max(1, Math.round(img.width * k)), h = c.height = Math.max(1, Math.round(img.height * k));
+      ctx.drawImage(img, 0, 0, w, h);
+      const im = ctx.getImageData(0, 0, w, h), d = im.data;
+      const white = [0, w - 1, (h - 1) * w, h * w - 1].every(p => d[p * 4 + 3] > 250 && Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) > 243);
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let p = 0; p < w * h; p++) {
+        const i = p * 4;
+        if (white) { // same look as on white: how far the colour is from white becomes its opacity
+          const a = Math.max(0, (1 - Math.min(d[i], d[i + 1], d[i + 2]) / 255 - .04) / .96);
+          for (let j = 0; j < 3; j++) d[i + j] = a ? 255 - (255 - d[i + j]) / a : 0;
+          d[i + 3] = Math.round(a * 255);
+        }
+        if (d[i + 3] > 16) { const x = p % w, y = (p - x) / w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      }
+      if (x1 < 0) return reject(new Error(`الشعار ${file.name} فاضي أو كله أبيض.`));
+      ctx.putImageData(im, 0, 0);
+      const out = document.createElement("canvas"); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+      out.getContext("2d").drawImage(c, -x0, -y0);
+      resolve(out.toDataURL("image/png").split(",")[1]);
+    };
+    img.onerror = () => reject(new Error(`ما قدرت أقرأ الصورة ${file.name}.`));
+    img.src = URL.createObjectURL(file);
+  });
+}
 /* ---------- video ---------- */
 const MAX_VIDEO_MB = 30; // GitHub gets unreliable with bigger uploads, and visitors wait too long
 const mb = f => (f.size / 1048576).toFixed(1);
@@ -354,6 +386,23 @@ function serviceRow(s = { title: "", text: "" }) {
   d.querySelector("button").onclick = () => d.remove();
   return d;
 }
+// one row per client logo; a new logo keeps its PNG on the row (d.b64) until the form is saved
+function clientRow(c, b64 = "") {
+  const d = document.createElement("div"); d.className = "client"; d.b64 = b64; d.logo = c.logo || "";
+  d.innerHTML = `<img src="${esc(b64 ? `data:image/png;base64,${b64}` : siteSrc(c.logo))}" alt="">
+    <input aria-label="اسم العميل" placeholder="اسم العميل" required value="${esc(c.name)}">
+    <input dir="ltr" aria-label="Client name" placeholder="Client name (English)" value="${esc(c.name_en || "")}">
+    <button type="button" class="link danger">حذف</button>`;
+  d.querySelector("button").onclick = () => d.remove();
+  return d;
+}
+$("#add-client").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  for (const f of files) {
+    try { $("#clients-edit").appendChild(clientRow({ name: f.name.replace(/\.[^.]+$/, "") }, await logoToPngB64(f))); }
+    catch (err) { toast(err.message, true); }
+  }
+});
 function fillSettings() {
   const f = $("#settings-form");
   for (const k of ["tagline", "intro", "about", "tagline_en", "intro_en", "about_en"]) f[k].value = site[k] || "";
@@ -368,6 +417,7 @@ function fillSettings() {
   for (const k of ["whatsapp", "email", "linkedin", "instagram", "x", "behance"]) f[k].value = (site.contact || {})[k] || "";
   const box = $("#services-edit"); box.innerHTML = "";
   (site.services || []).forEach(s => box.appendChild(serviceRow(s)));
+  $("#clients-edit").replaceChildren(...(site.clients || []).map(c => clientRow(c)));
 }
 $("#add-service").addEventListener("click", () => $("#services-edit").appendChild(serviceRow()));
 $("#settings-form").addEventListener("submit", async e => {
@@ -394,6 +444,16 @@ $("#settings-form").addEventListener("submit", async e => {
       const path = `assets/hero-${Date.now().toString(36)}.jpg`;
       await putFile(path, await resizeToJpegB64(heroNew, 2400), "صورة البداية");
       next.hero.image = path;
+    }
+    next.clients = [];
+    for (const [i, d] of [...document.querySelectorAll("#clients-edit .client")].entries()) {
+      const [n, ne] = d.querySelectorAll("input");
+      if (d.b64) {
+        const path = `assets/clients/c-${Date.now().toString(36)}-${i}.png`;
+        await putFile(path, d.b64, `شعار: ${n.value.trim()}`);
+        d.logo = path; d.b64 = ""; // already uploaded, if a later step fails
+      }
+      next.clients.push({ name: n.value.trim(), name_en: ne.value.trim(), logo: d.logo });
     }
     siteSha = await putFile("data/site.json", utf8ToB64(JSON.stringify(next, null, 2) + "\n"), "تحديث بيانات الموقع", siteSha);
     site = next; fillSettings(); toast("انحفظت البيانات. الموقع يتحدث خلال دقيقة تقريباً.");

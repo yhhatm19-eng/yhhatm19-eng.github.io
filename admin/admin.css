@@ -110,3 +110,8 @@ dialog::backdrop { background: rgba(38, 41, 50, .6); }
 .hint { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; }
 .thumb.vid { width: auto; height: 200px; }
 .thumb.vid video { height: 100%; width: auto; max-width: 100%; display: block; background: var(--ink); }
+
+/* client logos */
+.client { display: grid; grid-template-columns: 110px 1fr 1fr auto; gap: 12px; align-items: center; margin-bottom: 14px; }
+.client img { width: 110px; height: 64px; object-fit: contain; }
+@media (max-width: 700px) { .client { grid-template-columns: 90px 1fr; } .client img { width: 90px; grid-row: span 3; } .client button { justify-self: start; } }

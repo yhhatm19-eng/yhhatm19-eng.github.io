@@ -61,5 +61,22 @@
       "text_en": "A coffee and bakery brand in Abha. One identity across the uniforms, the posters and the website.",
       "color": "#17382B"
     }
+  ],
+  "clients": [
+    {
+      "name": "ضباب بيكري",
+      "name_en": "Dabab Coffee & Bakery",
+      "logo": "assets/clients/dabab.png"
+    },
+    {
+      "name": "مركز ملتقى التخصصات للتدريب والتطوير الصحي",
+      "name_en": "Specialities Forum For Health Training Center",
+      "logo": "assets/clients/specialties.png"
+    },
+    {
+      "name": "درة الرياض لإقامة المعارض والمؤتمرات",
+      "name_en": "Durrah Al Riyadh for Exhibitions and Conferences",
+      "logo": "assets/clients/durrah.png"
+    }
   ]
 }

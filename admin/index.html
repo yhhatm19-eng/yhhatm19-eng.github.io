@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
 
@@ -107,6 +107,12 @@
           <button type="button" class="link" id="add-service">إضافة خدمة</button>
         </fieldset>
         <fieldset>
+          <legend>شعارات العملاء <small>تظهر في قسم «اشتغلنا سوا»</small></legend>
+          <div id="clients-edit"></div>
+          <label class="file-btn">إضافة شعار<input type="file" id="add-client" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
+          <p class="hint">الأفضل PNG بخلفية شفافة أو بيضاء، وبألوان الشعار الأصلية. الخلفية البيضاء تنشال تلقائياً. الشعار الأبيض ما يبان على الزجاج.</p>
+        </fieldset>
+        <fieldset>
           <legend>التواصل <small>اللي تتركه فاضي ما يظهر في الموقع</small></legend>
           <div class="two">
             <label>واتساب (مع رمز الدولة) <input name="whatsapp" dir="ltr" placeholder="9665XXXXXXXX"></label>
@@ -176,6 +182,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="admin.js?v=6"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>
