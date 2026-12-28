@@ -69,9 +69,24 @@
       "logo": "assets/clients/dabab.png"
     },
     {
+      "name": "الكلية التقنية التطبيقية بأبها",
+      "name_en": "Applied Technical College in Abha",
+      "logo": "assets/clients/abha-technical.png"
+    },
+    {
+      "name": "MND كافيه وبيكري",
+      "name_en": "MND Café & Bakery",
+      "logo": "assets/clients/mnd.png"
+    },
+    {
       "name": "مركز ملتقى التخصصات للتدريب والتطوير الصحي",
       "name_en": "Specialities Forum For Health Training Center",
       "logo": "assets/clients/specialties.png"
+    },
+    {
+      "name": "فرقة عسير الشعبية",
+      "name_en": "Asir Folk Troupe",
+      "logo": "assets/clients/asir-troupe.png"
     },
     {
       "name": "درة الرياض لإقامة المعارض والمؤتمرات",

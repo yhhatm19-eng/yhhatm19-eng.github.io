@@ -54,15 +54,28 @@ function renderSite() {
 }
 
 // Client logos. Each gets about the same visual weight: a wide logo is wider and lower, a square one narrower and taller.
+// They pass slowly in an endless row: the row is written twice, and it moves by exactly one copy, then starts again.
+let beltKey;
 function renderClients() {
-  const list = (site.clients || []).filter(c => c.logo);
+  const list = (site.clients || []).filter(c => c.logo), belt = $("#clients-list");
   $("#clients").hidden = !list.length;
-  $("#clients-list").innerHTML = list.map(c => `<li><img src="${esc(c.logo)}" alt="${esc(tr(c, "name"))}"></li>`).join("");
-  document.querySelectorAll("#clients-list img").forEach(img => {
-    const fit = () => img.naturalWidth && img.style.setProperty("--k", Math.sqrt(img.naturalWidth / img.naturalHeight).toFixed(3));
-    img.complete ? fit() : img.addEventListener("load", fit, { once: true });
+  belt.classList.remove("moving");
+  belt.innerHTML = `<ul>${list.map(c => `<li><img src="${esc(c.logo)}" alt="${esc(tr(c, "name"))}"></li>`).join("")}</ul>`;
+  const key = beltKey = {};
+  Promise.all([...belt.querySelectorAll("img")].map(img => img.complete ? 0 : new Promise(r => { img.onload = img.onerror = r; }))).then(() => {
+    if (key !== beltKey || !list.length) return; // the language changed meanwhile
+    belt.querySelectorAll("img").forEach(img => img.naturalWidth && img.style.setProperty("--k", Math.sqrt(img.naturalWidth / img.naturalHeight).toFixed(3)));
+    if (calm) return; // no movement: the logos simply wrap
+    belt.classList.add("moving");
+    const ul = belt.firstElementChild, one = ul.offsetWidth, times = Math.max(1, Math.ceil(2000 / one)); // few logos: repeat them so the row is never empty
+    const items = ul.innerHTML, extra = items.replace(/alt="[^"]*"/g, 'alt=""').replace(/<li>/g, '<li aria-hidden="true">');
+    ul.innerHTML = items + extra.repeat(times - 1);
+    const copy = document.createElement("ul"); copy.setAttribute("aria-hidden", "true"); copy.innerHTML = extra.repeat(times); belt.append(copy);
+    belt.style.animationDuration = `${Math.round(ul.offsetWidth / 32)}s`; // 32 pixels a second, whatever the number of logos
   });
 }
+if ("IntersectionObserver" in window) new IntersectionObserver(es => $("#clients").classList.toggle("on", es[es.length - 1].isIntersecting)).observe($("#clients"));
+else $("#clients").classList.add("on");
 
 // count the years up from 0 once the number comes into view
 const countIO = "IntersectionObserver" in window && !calm && new IntersectionObserver(es => es.forEach(e => {
