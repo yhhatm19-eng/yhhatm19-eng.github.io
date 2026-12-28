@@ -1,5 +1,20 @@
 [
   {
+    "id": "conscious-sedation",
+    "title": "بوستر دورة التخدير الواعي",
+    "title_en": "Conscious Sedation course poster",
+    "category": "سوشال ميديا",
+    "category_en": "Social media",
+    "year": "2026",
+    "client": "",
+    "description": "بوستر إعلاني على السوشال ميديا لدورة طبية عن بُعد بعنوان «التخدير الواعي وسلامة المرضى». العنوان كبير بالعربي والإنجليزي، والصورة في المنتصف، وتحتها التاريخ والرسوم والساعات المعتمدة واضحة من أول نظرة، بألوان كحلي وأزرق فاتح.",
+    "description_en": "A social media poster for an online medical course, \"Conscious Sedation and Patient Safety\". Large titles in Arabic and English, the picture in the centre, and the date, fee and CME hours clear at first glance below it, in navy and light blue.",
+    "link": "",
+    "featured": false,
+    "cover": "assets/works/conscious-sedation/cover.jpg",
+    "images": []
+  },
+  {
     "id": "w-my2k8hsb",
     "title": "بوستر اعلاني لدورة تدريبية",
     "category": "سوشال ميديا",
