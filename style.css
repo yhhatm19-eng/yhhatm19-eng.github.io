@@ -151,26 +151,22 @@ nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
 .covers { display: flex; gap: var(--gap); }
 .flow .cover { flex: calc(var(--r, .8) * 10) 1 0; aspect-ratio: var(--r, .8); }
 
-/* client logos: clear glass over the big logo mark */
-.clients { position: relative; isolation: isolate; overflow: hidden; padding: 0 var(--edge) var(--section); }
-.clients h2 { margin-bottom: clamp(32px, 5vw, 72px); }
-.clients::before { content: ""; position: absolute; z-index: -1; inset-inline-end: max(7vw, var(--edge)); bottom: calc(var(--section) - 80px); width: min(720px, 50vw); aspect-ratio: 888 / 726; background: linear-gradient(120deg, #D3A67F, #A9764D 50%, var(--accent)); -webkit-mask: url(assets/mark.svg) center / contain no-repeat; mask: url(assets/mark.svg) center / contain no-repeat; }
-.glass { display: grid; align-items: center; min-height: clamp(250px, 25vw, 360px); overflow: hidden;
+/* client logos: a small upright sheet of clear glass over the big logo mark; the logos rise slowly behind its edges */
+.clients { position: relative; isolation: isolate; overflow: hidden; padding: 0 var(--edge) var(--section); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px var(--gap); }
+.card-glass { position: relative; justify-self: center; padding-block: 36px; }
+.card-glass::before { content: ""; position: absolute; z-index: -1; top: 50%; left: 50%; translate: -50% -50%; width: min(600px, 44vw); aspect-ratio: 888 / 726; background: linear-gradient(120deg, #D3A67F, #A9764D 50%, var(--accent)); -webkit-mask: url(assets/mark.svg) center / contain no-repeat; mask: url(assets/mark.svg) center / contain no-repeat; }
+.glass { width: 320px; height: 480px; overflow: hidden;
   background: linear-gradient(135deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .58) 45%, rgba(255, 255, 255, .6)); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
   border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 30px 60px -30px rgba(38, 41, 50, .4); animation: float 11s ease-in-out infinite alternate paused; }
-.belt { --gap-x: clamp(48px, 6vw, 96px); min-width: 0; }
-.belt ul { list-style: none; margin: 0; padding: 40px 24px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px var(--gap-x); }
-.belt li { display: flex; flex: none; }
-.belt img { width: calc(var(--k, 1) * clamp(118px, 12.5vw, 172px)); max-width: none; height: auto; }
-/* the row moves the way the language reads; each copy ends with one gap, so the loop has no seam */
-.belt.moving { display: flex; width: max-content; animation: belt 60s linear infinite paused; }
-.belt.moving ul { flex: none; flex-wrap: nowrap; padding: 0; padding-inline-end: var(--gap-x); }
-[dir="ltr"] .belt.moving { animation-name: belt-ltr; }
+.belt ul { --gap-y: 60px; list-style: none; margin: 0; padding: 0 0 var(--gap-y); display: flex; flex-direction: column; align-items: center; gap: var(--gap-y); }
+.belt img { display: block; width: calc(var(--k, 1) * 148px); height: auto; }
+/* each copy ends with one gap, so the loop has no seam */
+.belt.moving { animation: belt 60s linear infinite paused; }
 .clients.on .glass, .clients.on .belt { animation-play-state: running; }
 @media (hover: hover) { .clients.on .glass:hover, .clients.on .glass:hover .belt { animation-play-state: paused; } }
-@keyframes belt { to { transform: translateX(50%); } }
-@keyframes belt-ltr { to { transform: translateX(-50%); } }
+@keyframes belt { to { transform: translateY(-50%); } }
 @keyframes float { from { transform: translateY(-7px); } to { transform: translateY(9px); } }
+@media (prefers-reduced-motion: reduce) { .glass { height: auto; padding-top: 60px; } }
 
 /* services and process: one section */
 .services { padding: var(--section) var(--edge); background: var(--paper-2); }
@@ -262,7 +258,11 @@ dialog::backdrop { background: rgba(24, 25, 30, .8); }
   body { font-size: 16px; }
   .top { height: 60px; gap: 10px; }
   .top-end { gap: 8px; }
-  .clients::before { width: 86vw; }
+  .clients { grid-template-columns: 1fr; }
+  .card-glass::before { width: 88vw; }
+  .glass { width: 250px; height: 380px; }
+  .belt ul { --gap-y: 48px; }
+  .belt img { width: calc(var(--k, 1) * 122px); }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .tabs a { padding: 8px 12px; gap: 9px; font-size: 15px; }
   .flow { flex-direction: column; gap: 40px; }
