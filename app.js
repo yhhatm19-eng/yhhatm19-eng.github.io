@@ -71,7 +71,7 @@ function renderClients() {
     const items = ul.innerHTML, extra = items.replace(/alt="[^"]*"/g, 'alt=""').replace(/<li>/g, '<li aria-hidden="true">');
     ul.innerHTML = items + extra.repeat(times - 1);
     const copy = document.createElement("ul"); copy.setAttribute("aria-hidden", "true"); copy.innerHTML = extra.repeat(times); belt.append(copy);
-    belt.style.animationDuration = `${Math.round(ul.offsetHeight / 28)}s`; // 28 pixels a second, whatever the number of logos
+    belt.style.animationDuration = `${Math.round(ul.offsetHeight / 45)}s`; // 45 pixels a second, whatever the number of logos
   });
 }
 if ("IntersectionObserver" in window) new IntersectionObserver(es => $("#clients").classList.toggle("on", es[es.length - 1].isIntersecting)).observe($("#clients"));
